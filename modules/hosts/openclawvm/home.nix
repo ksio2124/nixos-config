@@ -6,7 +6,17 @@
       useGlobalPkgs = true;
       useUserPackages = true;
       users.vm = {lib, ...}: {
-        imports = ["${inputs.nix-openclaw}/nix/modules/home-manager/openclaw.nix"];
+        imports = [
+          "${inputs.nix-openclaw}/nix/modules/home-manager/openclaw.nix"
+          inputs.sops-nix.homeManagerModules.sops
+        ];
+        sops = {
+          defaultSopsFile = ./secrets/config.yaml;
+          defaultSopsFormat = "yaml";
+          age.keyFile = "/home/vm/.config/sops/age/keys.txt";
+        };
+        sops.secrets."openrouter/api_key" = {};
+        sops.secrets."openrouter/api_key_2" = {};
         home = {
           username = "vm";
           homeDirectory = "/home/vm";
@@ -16,6 +26,14 @@
             run mkdir -p "$HOME/.config/openclaw"
             if [ ! -s "$HOME/.config/openclaw/gateway-token" ]; then
               run ${pkgs.bash}/bin/bash -c 'umask 077; ${pkgs.openssl}/bin/openssl rand -hex 32 > "$HOME/.config/openclaw/gateway-token"'
+            fi
+          '';
+          activation.openclawRouterEnv = lib.hm.dag.entryBetween ["reloadSystemd"] ["writeBoundary"] ''
+            run mkdir -p "$HOME/.config/openclaw"
+            if [ -f "/home/vm/.config/sops-nix/secrets/openrouter/api_key" ]; then
+              echo "OPENROUTER_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/openrouter/api_key)" > "$HOME/.config/openclaw/openrouter.env"
+              echo "OPENROUTER_API_KEY_2=$(cat /home/vm/.config/sops-nix/secrets/openrouter/api_key_2)" >> "$HOME/.config/openclaw/openrouter.env"
+              run chmod 600 "$HOME/.config/openclaw/openrouter.env"
             fi
           '';
         };
