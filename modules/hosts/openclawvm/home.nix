@@ -30,6 +30,21 @@
         cp -R . "$out/"
       '';
     };
+    # RTK's OpenClaw integration is a dependency-free TypeScript plugin.  Keep
+    # it pinned alongside the packaged rtk executable so the gateway always
+    # has the exact plugin source and binary it needs at runtime.
+    rtkOpenclawPlugin =
+      pkgs.runCommand "rtk-openclaw-plugin-bec5b70" {
+        src = pkgs.fetchFromGitHub {
+          owner = "rtk-ai";
+          repo = "rtk";
+          rev = "bec5b70bfd19d0bcafec08ee5b30a026958aec28";
+          hash = "sha256-210HdTJt83eXAnQlktFcJ/nr0G1ITAZcaKGJf/pR//o=";
+        };
+      } ''
+        mkdir -p "$out"
+        cp "$src/openclaw/index.ts" "$src/openclaw/openclaw.plugin.json" "$out/"
+      '';
   in {
     nixpkgs.overlays = [(import "${inputs.nix-openclaw}/nix/overlay.nix" {})];
 
@@ -97,6 +112,7 @@
             gnugrep
             gnused
             findutils
+            rtk
           ];
           # Upstream reads this file at runtime; the token never enters the store.
           environment = {
@@ -140,7 +156,10 @@
               };
             };
             plugins = {
-              load.paths = [(toString cavemanClaw)];
+              load.paths = [
+                (toString cavemanClaw)
+                (toString rtkOpenclawPlugin)
+              ];
               entries."caveman-claw" = {
                 enabled = true;
                 config = {
@@ -148,6 +167,13 @@
                   historyDepth = 2;
                   intensity = "full";
                   globalByDefault = true;
+                };
+              };
+              entries."rtk-rewrite" = {
+                enabled = true;
+                config = {
+                  enabled = true;
+                  verbose = false;
                 };
               };
             };
