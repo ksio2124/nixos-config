@@ -112,10 +112,39 @@
     services.getty.autologinUser = "vm";
 
     nix.settings.experimental-features = ["nix-command" "flakes"];
-    environment.systemPackages = with pkgs; [git curl vim jq];
+    environment.systemPackages = with pkgs; [git gh curl vim jq vulnix];
     environment.variables.EDITOR = "vim";
     time.timeZone = "America/Los_Angeles";
     system.stateVersion = "26.05";
+
+    # Tailscale client: join the headscale tailnet so other tailnet devices
+    # can reach this VM's OpenClaw Gateway. Auth key from headscale preauth
+    # key; create one via `headscale preauthkeys create` on themis, then
+    # write it to /etc/tailscale/authkey.
+    services.tailscale = {
+      enable = true;
+      openFirewall = true;
+      useRoutingFeatures = "client";
+      authKeyFile = "/etc/tailscale/authkey";
+      extraUpFlags = [ "--login-server=https://headscale.ksio2124.com" ];
+    };
+
+    # Allow the OpenClaw Gateway port (18789) over the tailscale interface so
+    # other tailnet devices can reach it.
+    networking.firewall.interfaces.tailscale0 = {
+      allowedTCPPorts = [18789];
+      allowedUDPPorts = [41641]; # tailscale
+    };
+
+    # Create tailscale config dir so tailscaled can write its state.
+    systemd.services.tailscaled = {
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
+    };
+
+    systemd.tmpfiles.rules = [
+      "d /etc/tailscale 0755 root root -"
+    ];
 
     # The VM uses the same root flake and host-module layout as themis and
     # xieshi. Seed writable files only once; later guest rebuilds preserve

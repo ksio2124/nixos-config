@@ -20,6 +20,14 @@
           '';
         };
 
+        programs.codex = {
+          enable = true;
+          settings = {
+            sandbox_mode = "workspace-write";
+            sandbox_workspace_write.network_access = true;
+          };
+        };
+
         programs.openclaw = {
           enable = true;
           installApp = false;
@@ -28,6 +36,7 @@
           runtimePackages = with pkgs; [
             codex
             git
+            gh
             curl
             jq
             ripgrep
@@ -48,10 +57,14 @@
           config = {
             gateway = {
               mode = "local";
-              bind = "loopback";
+              bind = "tailnet";
               auth.mode = "token";
             };
-            agents.defaults.sandbox.mode = "off";
+            agents.defaults = {
+              model.primary = "openrouter/openrouter/free";
+              models."openrouter/openrouter/free" = {};
+              sandbox.mode = "off";
+            };
             update.checkOnStart = false;
           };
           systemd.enable = true;
@@ -62,6 +75,7 @@
           # The agent may use sudo and edit/rebuild the OS inside its VM.
           Service = {
             NoNewPrivileges = false;
+            EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
             Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
           };
         };
