@@ -1,18 +1,16 @@
 {
   inputs,
-  self,
   ...
 }: {
   flake.nixosModules.openclawvmHost = {pkgs, ...}: let
     stateDir = "/var/lib/openclawvm";
     bridge = "virbr-openclaw";
-    bootstrap = self.nixosConfigurations.openclawvm.config.system.build.image;
     domain = inputs.nixvirt.lib.domain.writeXML {
       type = "kvm";
       name = "openclawvm";
       uuid = "ebaf233e-6887-4faa-955b-0aee9847d3f4";
       memory = {
-        count = 4;
+        count = 8;
         unit = "GiB";
       };
       vcpu.count = 2;
@@ -159,7 +157,8 @@
 
     networking.nat.internalInterfaces = [bridge];
     networking.firewall.interfaces.${bridge} = {
-      allowedTCPPorts = [53];
+      # The guest reaches Headscale through Themis's HTTPS reverse proxy.
+      allowedTCPPorts = [53 443];
       allowedUDPPorts = [53 67];
     };
 
@@ -179,7 +178,11 @@
       };
       script = ''
         if [ ! -e ${stateDir}/root.qcow2 ]; then
-          cp --reflink=auto --sparse=always ${bootstrap}/openclawvm.qcow2 ${stateDir}/root.qcow2.tmp
+          if [ ! -r ${stateDir}/bootstrap.qcow2 ]; then
+            echo 'Missing /var/lib/openclawvm/bootstrap.qcow2; see README for provisioning instructions.' >&2
+            exit 1
+          fi
+          cp --reflink=auto --sparse=always ${stateDir}/bootstrap.qcow2 ${stateDir}/root.qcow2.tmp
           chmod 0600 ${stateDir}/root.qcow2.tmp
           ${pkgs.qemu_kvm}/bin/qemu-img resize ${stateDir}/root.qcow2.tmp 64G
           mv ${stateDir}/root.qcow2.tmp ${stateDir}/root.qcow2

@@ -47,6 +47,11 @@
     };
     systemd.network.wait-online.enable = false;
     services.qemuGuest.enable = true;
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      memoryPercent = 50;
+    };
 
     # A real bootable disk: the guest owns its bootloader and system profile.
     # No host-selected kernel, initrd, Nix store, or writable directory shares.
