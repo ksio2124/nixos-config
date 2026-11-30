@@ -79,23 +79,24 @@
               auth.mode = "token";
             };
             agents.defaults = {
-              model.primary = "openai/gpt-6-astra";
+              model.primary = "openrouter/openrouter/free";
               models = {
                 "openrouter/openrouter/free" = {};
                 "openrouter/google/gemma-4-31b-it:free" = {};
                 "openrouter/liquid/lfm-3-1.7b:free" = {};
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
-                "openai/gpt-6-astra" = {};
-                "openai/gpt-6-sol" = {};
-                "openai/gpt-6-luna" = {};
               };
               sandbox.mode = "off";
-              model.fallbacks = [ "openai/gpt-6-sol" "openai/gpt-6-luna" ];
+              model.fallbacks = [
+                "openrouter/google/gemma-4-31b-it:free"
+                "openrouter/liquid/lfm-3-1.7b:free"
+                "openrouter/particle-ai/particle-1:free"
+                "openrouter/recursive/flint-v1.0:free"
+              ];
               utilityModel = {
-                primary = "openai/gpt-6-luna";
+                primary = "openrouter/openrouter/free";
                 fallbacks = [
-                  "openrouter/openrouter/free"
                   "openrouter/google/gemma-4-31b-it:free"
                   "openrouter/liquid/lfm-3-1.7b:free"
                   "openrouter/particle-ai/particle-1:free"
@@ -129,7 +130,10 @@
           Service = {
             NoNewPrivileges = false;
             EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
-            Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
+            Environment = [
+              "PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"
+              "NODE_OPTIONS=--max-old-space-size=6144"
+            ];
           };
         };
       };
