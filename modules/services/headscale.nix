@@ -36,23 +36,15 @@
             # Use Tailscale's public DERP relays instead of self-hosting one.
             derp.server.enabled = false;
 
-            # Deny-by-default ACL. All of jack's users (phone, themis,
-            # pixy-vm, xieshi, deli13) keep full access to each other and the exit node; the
-            # OpenClaw VM (tag:openclaw) only receives connections to its
-            # gateway (443 redirects to 18789) and can't initiate any.
+            # Deny-by-default ACL. Jack's users keep full access to each
+            # other and the exit node.
             policy.path = pkgs.writeText "headscale-acl.json" (builtins.toJSON {
               groups."group:jack" = ["pixy@" "pixy-vm@" "themis@" "xieshi@" "deli13@"];
-              tagOwners."tag:openclaw" = ["group:jack"];
               acls = [
                 {
                   action = "accept";
                   src = ["group:jack"];
                   dst = ["group:jack:*" "autogroup:internet:*"];
-                }
-                {
-                  action = "accept";
-                  src = ["group:jack"];
-                  dst = ["tag:openclaw:443,18789"];
                 }
               ];
             });

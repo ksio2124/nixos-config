@@ -15,6 +15,7 @@ Home Manager also manages a standalone user environment on a non-NixOS machine.
 | --- | --- | --- |
 | `nixosConfigurations.deli13` | `x86_64-linux` | NixOS Plasma desktop for deli13 |
 | `nixosConfigurations.themis` | `x86_64-linux` | NixOS host with routing, storage, and self-hosted services |
+| `nixosConfigurations.openclawvm` | `x86_64-linux` | Independent disk-booted NixOS guest hosted by themis |
 | `nixosConfigurations.xieshi` | `x86_64-linux` | NixOS host with desktop and device configuration |
 | `homeConfigurations."jack@deli13"` | `x86_64-linux` | User applications and development environment for deli13 |
 | `homeConfigurations."jack@themis"` | `x86_64-linux` | User applications and development environment for themis |
@@ -27,7 +28,7 @@ Home Manager also manages a standalone user environment on a non-NixOS machine.
 - `modules/hosts/`: machine-specific NixOS settings, hardware, networking, and storage.
 - `modules/home/`: per-user Home Manager configurations.
 - `modules/services/`: reusable service definitions, including Nextcloud, Immich,
-  Garage, PostgreSQL, mail, and OpenClaw. See the
+  Garage, PostgreSQL, mail, and the self-managed VM. See the
   [service networking notes](modules/services/README.md) for address allocations.
 - `modules/*.nix`: shared configuration for shells, editors, development tools,
   browsers, desktop applications, and Nix itself.
@@ -40,6 +41,107 @@ compose through their `imports` lists. Defining a service module does not by its
 enable that service on every host.
 
 ## Building and applying
+
+### Self-managed OpenClaw VM on themis
+
+`modules/services/openclawvm.nix` declares an independent QEMU/KVM guest through
+NixVirt and libvirt. It has 2 vCPUs, 4 GiB RAM, and a 64 GiB persistent QCOW2 disk
+at `/var/lib/openclawvm/root.qcow2`. It boots its own systemd-boot through UEFI,
+with no host store or directory shares. The disk is seeded only when missing;
+libvirt creates and preserves its UEFI variables. Host rebuilds preserve guest
+changes. After an approved host switch, NixVirt starts the guest at boot.
+
+Like themis and xieshi, openclawvm is defined in
+`modules/hosts/openclawvm/configuration.nix` and uses the repository's root
+`flake.nix` and `flake.lock`. There is no separate guest flake.
+
+The `vm` account has passwordless sudo. On first activation, a writable snapshot
+of this repository is seeded at `/etc/nixos`, excluding secret directories,
+`.env` files, and Git metadata. Other hosts' secret files are never copied.
+Inside the guest:
+
+```sh
+cd /etc/nixos
+vim modules/hosts/openclawvm/configuration.nix
+sudo nixos-rebuild switch --flake .#openclawvm
+sudo reboot
+```
+
+The guest selects its own OS generation and kernel after reboot. Its copy starts
+with the shared lock file and can subsequently be edited independently. Guest
+changes stay on the guest disk; they are not automatically written back to themis.
+The host still controls virtual hardware and disks.
+
+Inside the guest, Preservation bind-mounts `/home/vm`, `/etc/nixos`, `/etc/ssh`,
+`/var/lib`, and `/var/log` from `/persistent` on the same guest disk. This keeps
+OpenClaw state, Codex credentials, configuration edits, and SSH keys together with
+explicit preservation rules. The root remains persistent; this is not a root-wipe
+setup or a backup. These mounts are prepared before first-boot activation where
+needed. Do not apply these preservation rules to an existing populated guest
+without first migrating those directories into `/persistent`.
+
+OpenClaw is installed through its official Home Manager module and runs as the
+`vm` user's `openclaw-gateway.service`. Lingering starts the user service at boot.
+It has passwordless sudo inside the guest, and Codex is installed both for the
+user and on the agent's tool PATH. No account credentials are copied from themis.
+A private gateway token is generated inside the guest at
+`~/.config/openclaw/gateway-token`; the service reads it at runtime. OpenClaw's
+configuration is managed by `modules/hosts/openclawvm/home.nix`; edit that file
+and rebuild the guest to change it.
+
+After logging into the guest, authenticate Codex interactively and configure
+your chosen OpenClaw model/provider credentials. The installed tools do not
+include a pre-authenticated AI account. Service diagnostics:
+
+```sh
+codex login
+systemctl --user status openclaw-gateway
+OPENCLAW_GATEWAY_TOKEN="$(cat ~/.config/openclaw/gateway-token)" openclaw health
+```
+
+The gateway listens on guest loopback port 18789. From themis, use an SSH tunnel
+for the dashboard:
+
+```sh
+ssh -i ~/.ssh/themis -L 18789:127.0.0.1:18789 vm@192.168.76.2
+```
+
+Then open `http://127.0.0.1:18789` and supply the guest-generated gateway token.
+
+Libvirt creates bridge `virbr-openclaw` with DHCP/DNS and reserves
+`192.168.76.2` for the guest. Themis's existing NixOS NAT/firewall supplies outbound
+internet access through `wan`. The bridge allows DHCP and DNS to the host; it is
+not an internet-only isolation policy. Connect from themis with:
+
+```sh
+ssh -i ~/.ssh/themis vm@192.168.76.2
+sudo virsh --connect qemu:///system console openclawvm
+```
+
+Exit the console with Ctrl+]. The previous localhost SSH port 2223 is no longer
+used. Libvirt manages startup, console access, NVRAM, and graceful shutdown.
+`virtualisation.libvirtd.onShutdown = "shutdown"` requests guest shutdown when
+themis shuts down. NixVirt uses `restart = false` to preserve running guests during
+host rebuilds; apply hardware changes with a deliberate shutdown/start:
+
+```sh
+sudo virsh --connect qemu:///system shutdown openclawvm
+# Wait for `domstate openclawvm` to report "shut off", then:
+sudo virsh --connect qemu:///system start openclawvm
+```
+
+NixVirt owns the complete system-libvirt domain and network lists. Define future
+system-libvirt guests and networks alongside this configuration; unmanaged ones
+on the same connection would be removed. Storage pools are left unmanaged.
+Existing legacy VM disks are not moved or deleted by this change.
+
+Build without switching the host:
+
+```sh
+nix build --no-link .#nixosConfigurations.openclawvm.config.system.build.image
+```
+
+### Host and user configurations
 
 Run these commands from the repository root with Nix flakes enabled. Choose the
 configuration for the target machine and use a compatible builder for its platform.

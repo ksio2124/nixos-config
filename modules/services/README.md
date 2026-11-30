@@ -23,8 +23,7 @@ its existing IPv4 link. Its internal IPv6 addresses are `fdcf:4b47:cf30:1::1`
 on the host and `fdcf:4b47:cf30:1::2` in the container; these are outside the
 `br-isolated` allocation table above.
 
-The OpenClaw microVM (`modules/services/openclaw.nix`) is deliberately *not*
-on br-isolated: it has its own routed tap `vm-openclaw` (themis
-`192.168.4.1` / `fdcf:4b47:cf30:4::1`, VM `192.168.4.2` /
-`fdcf:4b47:cf30:4::2`, public IPv6 from delegated SubnetId 4) and may only
-forward to wan.
+The independent `openclawvm` guest uses the libvirt bridge `virbr-openclaw`,
+separate from `br-isolated`. DHCP reserves `192.168.76.2` for its fixed MAC;
+themis provides NAT through `wan`. SSH from themis directly to that address.
+See the repository README for usage.

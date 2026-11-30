@@ -1,0 +1,71 @@
+{inputs, ...}: {
+  flake.nixosModules.hostOpenclawvm = {pkgs, ...}: {
+    nixpkgs.overlays = [(import "${inputs.nix-openclaw}/nix/overlay.nix" {})];
+
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      users.vm = {lib, ...}: {
+        imports = ["${inputs.nix-openclaw}/nix/modules/home-manager/openclaw.nix"];
+        home = {
+          username = "vm";
+          homeDirectory = "/home/vm";
+          stateVersion = "26.05";
+          packages = with pkgs; [codex];
+          activation.openclawGatewayToken = lib.hm.dag.entryBetween ["reloadSystemd"] ["writeBoundary"] ''
+            run mkdir -p "$HOME/.config/openclaw"
+            if [ ! -s "$HOME/.config/openclaw/gateway-token" ]; then
+              run ${pkgs.bash}/bin/bash -c 'umask 077; ${pkgs.openssl}/bin/openssl rand -hex 32 > "$HOME/.config/openclaw/gateway-token"'
+            fi
+          '';
+        };
+
+        programs.openclaw = {
+          enable = true;
+          installApp = false;
+          # Keep the upstream bundle small; select the guest's tools explicitly.
+          toolNames = [];
+          runtimePackages = with pkgs; [
+            codex
+            git
+            curl
+            jq
+            ripgrep
+            python3
+            nix
+            nixos-rebuild
+            bash
+            coreutils
+            gnugrep
+            gnused
+            findutils
+          ];
+          # Upstream reads this file at runtime; the token never enters the store.
+          environment = {
+            OPENCLAW_NIX_MODE = "1";
+            OPENCLAW_GATEWAY_TOKEN = "/home/vm/.config/openclaw/gateway-token";
+          };
+          config = {
+            gateway = {
+              mode = "local";
+              bind = "loopback";
+              auth.mode = "token";
+            };
+            agents.defaults.sandbox.mode = "off";
+            update.checkOnStart = false;
+          };
+          systemd.enable = true;
+        };
+
+        systemd.user.services.openclaw-gateway = {
+          Install.WantedBy = ["default.target"];
+          # The agent may use sudo and edit/rebuild the OS inside its VM.
+          Service = {
+            NoNewPrivileges = false;
+            Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
+          };
+        };
+      };
+    };
+  };
+}

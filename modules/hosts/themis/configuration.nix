@@ -32,7 +32,7 @@
       #self.nixosModules.storjlabs_storagenode
       self.nixosModules.mailserver
       self.nixosModules.onlyoffice
-      self.nixosModules.openclaw
+      self.nixosModules.openclawvmHost
       #self.nixosModules.firefox-syncserver
       # something not right might need a full restart of the computer
       self.nixosModules.nix
