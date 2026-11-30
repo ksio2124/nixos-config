@@ -52,6 +52,19 @@ with no host store or directory shares. The disk is seeded only when missing;
 libvirt creates and preserves its UEFI variables. Host rebuilds preserve guest
 changes. After an approved host switch, NixVirt starts the guest at boot.
 
+Normal host rebuilds do not build the guest bootstrap image. To provision a new
+VM disk on themis, first build and stage the image before starting the service:
+
+```sh
+nix build .#nixosConfigurations.openclawvm.config.system.build.image --out-link /tmp/openclawvm-bootstrap
+sudo install -d -m 0700 -o qemu-libvirtd -g qemu-libvirtd /var/lib/openclawvm
+sudo install -m 0600 -o qemu-libvirtd -g qemu-libvirtd /tmp/openclawvm-bootstrap/openclawvm.qcow2 /var/lib/openclawvm/bootstrap.qcow2
+sudo systemctl start openclawvm-disk.service
+```
+
+The service copies the staged image only if `root.qcow2` does not already exist.
+Keep or remove the staged bootstrap image after provisioning as desired.
+
 Like themis and xieshi, openclawvm is defined in
 `modules/hosts/openclawvm/configuration.nix` and uses the repository's root
 `flake.nix` and `flake.lock`. There is no separate guest flake.
