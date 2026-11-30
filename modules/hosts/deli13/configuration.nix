@@ -35,6 +35,7 @@
       enable = true;
       powerOnBoot = true;
     };
+    hardware.xpadneo.enable = true;
 
     networking.hostName = "deli13";
     networking.networkmanager.enable = true;
