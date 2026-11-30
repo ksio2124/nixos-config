@@ -89,15 +89,24 @@ A private gateway token is generated inside the guest at
 configuration is managed by `modules/hosts/openclawvm/home.nix`; edit that file
 and rebuild the guest to change it.
 
-After logging into the guest, authenticate Codex interactively and configure
-your chosen OpenClaw model/provider credentials. The installed tools do not
-include a pre-authenticated AI account. Service diagnostics:
+OpenClaw uses OpenRouter's free model router. Set its API key inside the
+guest (keep the file private and out of the Nix configuration), then restart the
+gateway. Authenticate Codex separately so OpenClaw can invoke the local CLI:
 
 ```sh
+install -d -m 700 ~/.config/openclaw
+umask 077
+read -rs -p 'OpenRouter API key: ' openrouter_key; echo
+printf 'OPENROUTER_API_KEY=%s\n' "$openrouter_key" > ~/.config/openclaw/openrouter.env
+unset openrouter_key
+systemctl --user restart openclaw-gateway
 codex login
 systemctl --user status openclaw-gateway
 OPENCLAW_GATEWAY_TOKEN="$(cat ~/.config/openclaw/gateway-token)" openclaw health
 ```
+
+OpenRouter serves the model remotely and may charge for requests; Codex runs in
+the guest. Ask OpenClaw to use the installed Codex CLI for a coding task.
 
 The gateway listens on guest loopback port 18789. From themis, use an SSH tunnel
 for the dashboard:
