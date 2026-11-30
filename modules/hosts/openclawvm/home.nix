@@ -128,7 +128,9 @@
                 "openrouter/recursive/flint-v1.0:free"
               ];
               utilityModel = {
-                primary = "openrouter/openrouter/free";
+                # Session observers need reliable structured output; use the
+                # authenticated ChatGPT/Codex account when free routing is rate-limited.
+                primary = "openai/gpt-6.2-sol";
                 fallbacks = [
                   "openrouter/google/gemma-4-31b-it:free"
                   "openrouter/liquid/lfm-3-1.7b:free"
