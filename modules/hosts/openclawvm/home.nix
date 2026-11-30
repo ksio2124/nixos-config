@@ -1,21 +1,33 @@
 {inputs, ...}: {
-  flake.nixosModules.hostOpenclawvm = {pkgs, ...}: let
+  flake.nixosModules.hostOpenclawvm = {
+    pkgs,
+    lib,
+    ...
+  }: let
     # ClawHub currently publishes Caveman as a legacy ZIP, which nix-openclaw's
-    # npm-pack source helper intentionally rejects. Pin and unpack its signed
-    # artifact instead; the bundled dist file has no runtime node_modules need.
-    cavemanClaw = pkgs.stdenvNoCC.mkDerivation {
-      pname = "caveman-claw";
-      version = "1.0.1";
-      src = pkgs.fetchurl {
-        url = "https://clawhub.ai/api/v1/packages/@mco0l/caveman-claw/download?version=1.0.1";
-        hash = "sha256-rW4paltMKYIS4FanZ5vxQjXGI/RKD3xIdTbThlM3pKk=";
-      };
-      dontUnpack = true;
-      nativeBuildInputs = [pkgs.unzip];
-      installPhase = ''
-        mkdir -p "$out" "$TMPDIR/caveman-claw"
+    # npm-pack source helper intentionally rejects. Pin its archive, then build
+    # the included package-lock so the plugin's runtime dependencies are present.
+    cavemanClawSrc =
+      pkgs.runCommand "caveman-claw-1.0.1-source" {
+        src = pkgs.fetchurl {
+          url = "https://clawhub.ai/api/v1/packages/@mco0l/caveman-claw/download?version=1.0.1";
+          hash = "sha256-rW4paltMKYIS4FanZ5vxQjXGI/RKD3xIdTbThlM3pKk=";
+        };
+        nativeBuildInputs = [pkgs.unzip];
+      } ''
+        mkdir -p "$TMPDIR/caveman-claw"
         unzip -q "$src" -d "$TMPDIR/caveman-claw"
         cp -R "$TMPDIR/caveman-claw/package/." "$out/"
+      '';
+    cavemanClaw = pkgs.buildNpmPackage {
+      pname = "caveman-claw";
+      version = "1.0.1";
+      src = cavemanClawSrc;
+      npmDepsHash = "sha256-IxUKdYP3BEWKvTJbvZO7HDGjkdgoD2sMPT06A4Kaec4=";
+      npmBuildScript = "build";
+      installPhase = ''
+        mkdir -p "$out"
+        cp -R . "$out/"
       '';
     };
   in {
