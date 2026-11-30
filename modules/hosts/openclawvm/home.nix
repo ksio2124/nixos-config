@@ -130,10 +130,7 @@
           Service = {
             NoNewPrivileges = false;
             EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
-            Environment = [
-              "PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"
-              "NODE_OPTIONS=--max-old-space-size=6144"
-            ];
+            Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
           };
         };
       };
