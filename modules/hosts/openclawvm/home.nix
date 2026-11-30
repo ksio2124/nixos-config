@@ -1,5 +1,24 @@
 {inputs, ...}: {
-  flake.nixosModules.hostOpenclawvm = {pkgs, ...}: {
+  flake.nixosModules.hostOpenclawvm = {pkgs, ...}: let
+    # ClawHub currently publishes Caveman as a legacy ZIP, which nix-openclaw's
+    # npm-pack source helper intentionally rejects. Pin and unpack its signed
+    # artifact instead; the bundled dist file has no runtime node_modules need.
+    cavemanClaw = pkgs.stdenvNoCC.mkDerivation {
+      pname = "caveman-claw";
+      version = "1.0.1";
+      src = pkgs.fetchurl {
+        url = "https://clawhub.ai/api/v1/packages/@mco0l/caveman-claw/download?version=1.0.1";
+        hash = "sha256-rW4paltMKYIS4FanZ5vxQjXGI/RKD3xIdTbThlM3pKk=";
+      };
+      dontUnpack = true;
+      nativeBuildInputs = [pkgs.unzip];
+      installPhase = ''
+        mkdir -p "$out" "$TMPDIR/caveman-claw"
+        unzip -q "$src" -d "$TMPDIR/caveman-claw"
+        cp -R "$TMPDIR/caveman-claw/package/." "$out/"
+      '';
+    };
+  in {
     nixpkgs.overlays = [(import "${inputs.nix-openclaw}/nix/overlay.nix" {})];
 
     home-manager = {
@@ -106,13 +125,25 @@
                 ];
               };
             };
+            plugins = {
+              load.paths = [(toString cavemanClaw)];
+              entries."caveman-claw" = {
+                enabled = true;
+                config = {
+                  autoCompress = true;
+                  historyDepth = 2;
+                  intensity = "full";
+                  globalByDefault = true;
+                };
+              };
+            };
             update.checkOnStart = false;
             agents.defaults.compaction = {
               enabled = true;
               mode = "safeguard";
               keepRecentTokens = 50000;
               recentTurnsPreserve = 3;
-              midTurnPrecheck = { enabled = true; };
+              midTurnPrecheck = {enabled = true;};
               notifyUser = false;
             };
             agents.defaults.contextLimits = {
