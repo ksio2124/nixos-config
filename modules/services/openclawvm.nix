@@ -12,7 +12,7 @@
       name = "openclawvm";
       uuid = "ebaf233e-6887-4faa-955b-0aee9847d3f4";
       memory = {
-        count = 4;
+        count = 8;
         unit = "GiB";
       };
       vcpu.count = 2;

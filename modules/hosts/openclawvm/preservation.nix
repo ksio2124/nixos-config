@@ -20,7 +20,9 @@
         }
         {
           directory = "/etc/ssh";
-          mode = "0700";
+          # sshd drops privileges to the account being authenticated while
+          # reading authorized_keys, so this directory must be traversable.
+          mode = "0755";
           inInitrd = true;
         }
         {

@@ -45,8 +45,9 @@ enable that service on every host.
 ### Self-managed OpenClaw VM on themis
 
 `modules/services/openclawvm.nix` declares an independent QEMU/KVM guest through
-NixVirt and libvirt. It has 2 vCPUs, 4 GiB RAM, and a 64 GiB persistent QCOW2 disk
-at `/var/lib/openclawvm/root.qcow2`. It boots its own systemd-boot through UEFI,
+NixVirt and libvirt. It has 2 vCPUs, 8 GiB RAM, and a 64 GiB persistent QCOW2 disk
+at `/var/lib/openclawvm/root.qcow2`. The guest enables zstd-compressed zram swap
+sized at 50% of RAM. It boots its own systemd-boot through UEFI,
 with no host store or directory shares. The disk is seeded only when missing;
 libvirt creates and preserves its UEFI variables. Host rebuilds preserve guest
 changes. After an approved host switch, NixVirt starts the guest at boot.
