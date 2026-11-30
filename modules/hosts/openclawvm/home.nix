@@ -86,6 +86,8 @@
                 "openrouter/liquid/lfm-3-1.7b:free" = {};
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
+                # Discover available OpenAI models after ChatGPT/Codex sign-in.
+                "openai/*" = {};
               };
               sandbox.mode = "off";
               model.fallbacks = [
