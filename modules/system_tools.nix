@@ -18,6 +18,7 @@ _: {
       pkgs.sops
       pkgs.age
       pkgs.ssh-to-age
+      pkgs.sshfs
       pkgs.ethtool
       pkgs.pciutils
       pkgs.lsof

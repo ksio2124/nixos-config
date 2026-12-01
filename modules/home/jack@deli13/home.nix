@@ -53,7 +53,13 @@
       anki
       stremio-linux-shell
       proton-vpn
-      wechat
+      (wechat.overrideAttrs (_: {
+        # The archived URL redirects to an older release; keep the pinned hash.
+        src = fetchurl {
+          url = "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb";
+          hash = "sha256-1bIcbiEYaliywv1BcSpO+Q+UUnNZMaa4UA6FxbCROws=";
+        };
+      }))
       proton-vpn-cli
     ];
 
