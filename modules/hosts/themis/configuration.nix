@@ -25,7 +25,7 @@
       self.nixosModules.garage
       self.nixosModules.mosquitto
       self.nixosModules.headscale
-      #self.nixosModules.jellyfin
+      self.nixosModules.jellyfin
       self.nixosModules.postgresql
       self.nixosModules.anki-sync-server
       #self.nixosModules.wordpress
