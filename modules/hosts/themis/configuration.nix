@@ -160,7 +160,12 @@
       pulse.enable = true;
     };
 
-    environment.systemPackages = [];
+    services.transmission = {
+      enable = true;
+      package = pkgs.transmission_4;
+      openPeerPorts = false;
+      settings.rpc-bind-address = "127.0.0.1";
+    };
 
     security.sudo.extraRules = [
       {
