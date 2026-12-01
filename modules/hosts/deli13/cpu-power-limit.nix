@@ -8,7 +8,8 @@ _: {
   in {
     systemd.services.dell-cpu-power-limit = {
       description = "XPS 9370 28 W sustained CPU package power";
-      wantedBy = ["multi-user.target"];
+      # The power profiles daemon starts after multi-user.target.
+      wantedBy = ["graphical.target"];
       after = [
         "systemd-modules-load.service"
         "power-profiles-daemon.service"
