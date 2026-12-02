@@ -126,7 +126,7 @@
               auth.mode = "token";
             };
             agents.defaults = {
-              model.primary = "openrouter/openrouter/free";
+              model.primary = "openai/gpt-6.1-terra";
               models = {
                 "openrouter/openrouter/free" = {};
                 "openrouter/google/gemma-4-31b-it:free" = {};
