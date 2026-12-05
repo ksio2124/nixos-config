@@ -262,3 +262,12 @@ No custom BIOS is needed for the tested power-limit change.
 
 - [Misterio77/nix-starter-configs](https://github.com/Misterio77/nix-starter-configs)
 - [ryan4yin/nix-config](https://github.com/ryan4yin/nix-config/tree/i3-kickstarter/users)
+
+## Themis build/switch probe
+
+This branch is a connectivity test, not a deployment mechanism. Once the
+branch is applied on both hosts, run `themis-build-switch-probe` on the
+OpenClaw VM in place of a real build/switch request when testing the handoff.
+Themis responds over the private libvirt bridge with a fixed acknowledgement.
+It does not queue a job, read a commit, run sudo, or change a system generation.
+No credentials are sent. No OpenClaw command or setting is changed.
