@@ -30,6 +30,7 @@
       discord
       zoom-us
       vlc
+      jellyfin-desktop
       lmstudio
       moonlight-qt
       libreoffice
