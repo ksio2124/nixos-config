@@ -23,6 +23,10 @@
       url = "github:openclaw/nix-openclaw/5ff412f948b3d51766d0bc812993a5d58056c1f9";
       flake = false;
     };
+    deploy-rs = {
+      url = "github:serokell/deploy-rs/v1.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     preservation.url = "github:nix-community/preservation";
     sops-nix = {
       url = "github:Mic92/sops-nix";
