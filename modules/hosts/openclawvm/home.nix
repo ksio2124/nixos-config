@@ -165,7 +165,7 @@
                 "openrouter/recursive/flint-v1.0:free"
               ];
               utilityModel = {
-                primary = "openai/gpt-6.2-sol";
+                primary = "openrouter/openrouter/free";
                 fallbacks = [
                   "openrouter/google/gemma-4-31b-it:free"
                   "openrouter/liquid/lfm-3-1.7b:free"
