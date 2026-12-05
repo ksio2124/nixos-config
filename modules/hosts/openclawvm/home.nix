@@ -4,6 +4,10 @@
     lib,
     ...
   }: let
+    dictationModel = pkgs.fetchurl {
+      url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin";
+      sha256 = "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f";
+    };
     # ClawHub currently publishes Caveman as a legacy ZIP, which nix-openclaw's
     # npm-pack source helper intentionally rejects. Pin its archive, then build
     # the included package-lock so the plugin's runtime dependencies are present.
@@ -102,6 +106,7 @@
             git
             gh
             curl
+            ffmpeg
             jq
             ripgrep
             python3
@@ -120,6 +125,23 @@
             OPENCLAW_GATEWAY_TOKEN = "/home/vm/.config/openclaw/gateway-token";
           };
           config = {
+            tools.media.models = [
+              {
+                type = "cli";
+                capabilities = ["audio"];
+                command = "${pkgs.whisper-cpp}/bin/whisper-cli";
+                args = [
+                  "-m"
+                  "${dictationModel}"
+                  "-f"
+                  "{{MediaPath}}"
+                  "-ng"
+                  "-otxt"
+                  "-of"
+                  "{{OutputBase}}"
+                ];
+              }
+            ];
             gateway = {
               mode = "local";
               bind = "tailnet";
