@@ -126,14 +126,13 @@
               auth.mode = "token";
             };
             agents.defaults = {
-              model.primary = "openai/gpt-6.1-terra";
+              model.primary = "openai/gpt-6.2-sol";
               models = {
                 "openrouter/openrouter/free" = {};
                 "openrouter/google/gemma-4-31b-it:free" = {};
                 "openrouter/liquid/lfm-3-1.7b:free" = {};
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
-                # Discover available OpenAI models after ChatGPT/Codex sign-in.
                 "openai/*" = {};
               };
               sandbox.mode = "off";
@@ -144,8 +143,6 @@
                 "openrouter/recursive/flint-v1.0:free"
               ];
               utilityModel = {
-                # Session observers need reliable structured output; use the
-                # authenticated ChatGPT/Codex account when free routing is rate-limited.
                 primary = "openai/gpt-6.2-sol";
                 fallbacks = [
                   "openrouter/google/gemma-4-31b-it:free"
