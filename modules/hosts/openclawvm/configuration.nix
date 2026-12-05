@@ -132,7 +132,7 @@
       openFirewall = true;
       useRoutingFeatures = "client";
       authKeyFile = "/etc/tailscale/authkey";
-      extraUpFlags = ["--login-server=https://headscale.ksio2124.com"];
+      extraUpFlags = [ "--login-server=https://headscale.ksio2124.com" ];
     };
 
     # Allow the OpenClaw Gateway port (18789) over the tailscale interface so
