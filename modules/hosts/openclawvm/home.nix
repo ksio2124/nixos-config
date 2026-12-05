@@ -184,7 +184,7 @@
               ];
             };
             agents.defaults = {
-              model.primary = "openai/gpt-6.2-sol";
+              model.primary = "openrouter/openrouter/free";
               models = {
                 "openrouter/openrouter/free" = {};
                 "openrouter/google/gemma-4-31b-it:free" = {};
