@@ -4,6 +4,31 @@
     lib,
     ...
   }: let
+    gatewayTlsDir = "/home/vm/.config/openclaw/tls";
+    gatewayTlsCertificate = "${gatewayTlsDir}/gateway.crt";
+    gatewayTlsKey = "${gatewayTlsDir}/gateway.key";
+    setupGatewayTls = pkgs.writeShellScript "openclaw-gateway-tls" ''
+      set -eu
+      umask 077
+      if [[ -s "${gatewayTlsCertificate}" && -s "${gatewayTlsKey}" ]]; then
+        exit 0
+      fi
+      if [[ -e "${gatewayTlsCertificate}" || -e "${gatewayTlsKey}" ]]; then
+        echo "OpenClaw TLS certificate or key is missing or empty" >&2
+        exit 1
+      fi
+      ${pkgs.coreutils}/bin/install -d -m 0700 "${gatewayTlsDir}"
+      temporary_dir=$(${pkgs.coreutils}/bin/mktemp -d "${gatewayTlsDir}/.new.XXXXXXXX")
+      trap '${pkgs.coreutils}/bin/rm -rf -- "$temporary_dir"' EXIT
+      ${pkgs.openssl}/bin/openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+        -noenc -days 365 -subj "/CN=100.64.0.6" \
+        -addext "subjectAltName=IP:100.64.0.6,IP:127.0.0.1,DNS:localhost" \
+        -addext "basicConstraints=critical,CA:FALSE" \
+        -addext "extendedKeyUsage=serverAuth" \
+        -keyout "$temporary_dir/gateway.key" -out "$temporary_dir/gateway.crt"
+      ${pkgs.coreutils}/bin/mv -- "$temporary_dir/gateway.key" "${gatewayTlsKey}"
+      ${pkgs.coreutils}/bin/mv -- "$temporary_dir/gateway.crt" "${gatewayTlsCertificate}"
+    '';
     dictationModel = pkgs.fetchurl {
       url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin";
       sha256 = "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f";
@@ -146,6 +171,17 @@
               mode = "local";
               bind = "tailnet";
               auth.mode = "token";
+              tls = {
+                enabled = true;
+                autoGenerate = false;
+                certPath = gatewayTlsCertificate;
+                keyPath = gatewayTlsKey;
+              };
+              controlUi.allowedOrigins = [
+                "https://100.64.0.6:18789"
+                "https://127.0.0.1:18789"
+                "https://localhost:18789"
+              ];
             };
             agents.defaults = {
               model.primary = "openai/gpt-6.2-sol";
@@ -221,6 +257,7 @@
           # The agent may use sudo and edit/rebuild the OS inside its VM.
           Service = {
             NoNewPrivileges = false;
+            ExecStartPre = [setupGatewayTls];
             EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
             Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
           };

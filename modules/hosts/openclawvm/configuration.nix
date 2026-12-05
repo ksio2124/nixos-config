@@ -117,7 +117,8 @@
     services.getty.autologinUser = "vm";
 
     nix.settings.experimental-features = ["nix-command" "flakes"];
-    environment.systemPackages = with pkgs; [git gh curl vim jq vulnix];
+    nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "antigravity-cli";
+    environment.systemPackages = with pkgs; [git gh curl vim jq vulnix antigravity-cli];
     environment.variables.EDITOR = "vim";
     time.timeZone = "America/Los_Angeles";
     system.stateVersion = "26.05";
@@ -131,7 +132,7 @@
       openFirewall = true;
       useRoutingFeatures = "client";
       authKeyFile = "/etc/tailscale/authkey";
-      extraUpFlags = [ "--login-server=https://headscale.ksio2124.com" ];
+      extraUpFlags = ["--login-server=https://headscale.ksio2124.com"];
     };
 
     # Allow the OpenClaw Gateway port (18789) over the tailscale interface so
