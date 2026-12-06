@@ -51,11 +51,11 @@ resource "cloudflare_record" "headscale_a" {
   proxied = false
 }
 
-resource "cloudflare_record" "immich_a" {
+resource "cloudflare_record" "immich_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "immich"
-  type    = "A"
-  content = var.vm_ipv4
+  type    = "CNAME"
+  content = var.zone_name
   ttl     = 1
   proxied = false
 }
@@ -158,15 +158,6 @@ resource "cloudflare_record" "headscale_aaaa" {
   name    = "headscale"
   type    = "AAAA"
   content = "2001:5a8:657:31::16:cd74"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "immich_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "immich"
-  type    = "AAAA"
-  content = "2001:5a8:4a4d:5b02:44f8:fdff:fee7:e5e"
   ttl     = 1
   proxied = false
 }
