@@ -231,6 +231,17 @@
                   verbose = false;
                 };
               };
+              entries."acpx" = {
+                enabled = true;
+                config = {
+                  agents = {
+                    antigravity = {
+                      args = ["acp" "--stdio" "--dangerously-skip-permissions"];
+                    };
+                  };
+                  timeoutSeconds = 120;
+                };
+              };
             };
             update.checkOnStart = false;
             agents.defaults.compaction = {
