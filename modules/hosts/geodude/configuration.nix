@@ -32,6 +32,36 @@
     # U-Boot is provisioned separately with ubootRock64v2. Its saved environment
     # must retain ramdisk_addr_r=0x10000000 and fdt_addr_r=0x20000000.
 
+    # Experimental 1.392 GHz CPU OPP; retain stock OPPs and thermal protection.
+    hardware = {
+      enableAllFirmware = true;
+      graphics.enable = true;
+      deviceTree.overlays = [
+        {
+          name = "rock64-cpu-oc";
+          filter = "rk3328-rock64.dtb";
+          dtsText = ''
+            /dts-v1/;
+            /plugin/;
+
+            / {
+              compatible = "pine64,rock64";
+              fragment@0 {
+                target-path = "/opp-table-0";
+                __overlay__ {
+                  opp-1392000000 {
+                    opp-hz = /bits/ 64 <1392000000>;
+                    opp-microvolt = <1350000>;
+                    clock-latency-ns = <40000>;
+                  };
+                };
+              };
+            };
+          '';
+        }
+      ];
+    };
+
     networking.hostName = "geodude";
     networking.networkmanager.enable = true;
     services.openssh.enable = true;
@@ -82,8 +112,6 @@
 
     time.timeZone = "America/Los_Angeles";
     i18n.defaultLocale = "en_US.UTF-8";
-    hardware.enableAllFirmware = true;
-    hardware.graphics.enable = true;
     # Compressed RAM swap avoids SD-card swap writes on this 4 GiB board.
     zramSwap = {
       enable = true;
