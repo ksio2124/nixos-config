@@ -116,7 +116,35 @@
     # The serial console is accessible through host libvirt administration.
     services.getty.autologinUser = "vm";
 
-    nix.settings.experimental-features = ["nix-command" "flakes"];
+    programs.ssh = {
+      knownHosts.themis = {
+        hostNames = ["192.168.76.1"];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICetetT2yYqKrvGFRNUrghPKehwQvSFUc52RGEXbtEQo";
+      };
+      hosts."192.168.76.1" = {
+        order = 100;
+        StrictHostKeyChecking = true;
+        UserKnownHostsFile = "none";
+      };
+    };
+    nix = {
+      distributedBuilds = true;
+      settings = {
+        experimental-features = ["nix-command" "flakes"];
+        builders = ["@/etc/nix/machines"];
+      };
+      buildMachines = [
+        {
+          hostName = "192.168.76.1";
+          sshUser = "root";
+          sshKey = "/home/vm/.ssh/id_ed25519";
+          systems = ["x86_64-linux"];
+          maxJobs = 2;
+          speedFactor = 2;
+          supportedFeatures = ["nixos-test" "benchmark" "big-parallel"];
+        }
+      ];
+    };
     nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "antigravity-cli";
     environment.systemPackages = with pkgs; [git gh curl vim jq vulnix antigravity-cli];
     environment.variables.EDITOR = "vim";
@@ -132,7 +160,7 @@
       openFirewall = true;
       useRoutingFeatures = "client";
       authKeyFile = "/etc/tailscale/authkey";
-      extraUpFlags = [ "--login-server=https://headscale.ksio2124.com" ];
+      extraUpFlags = ["--login-server=https://headscale.ksio2124.com"];
     };
 
     # Allow the OpenClaw Gateway port (18789) over the tailscale interface so
