@@ -184,7 +184,7 @@
               ];
             };
             agents.defaults = {
-              model.primary = "openai/gpt-6.2-sol";
+              model.primary = "openrouter/openrouter/free";
               models = {
                 "openrouter/openrouter/free" = {};
                 "openrouter/google/gemma-4-31b-it:free" = {};
@@ -234,13 +234,38 @@
               entries."acpx" = {
                 enabled = true;
                 config = {
-                  agents = {
-                    antigravity = {
-                      args = ["acp" "--stdio" "--dangerously-skip-permissions"];
-                    };
-                  };
                   timeoutSeconds = 120;
+                  agents.antigravity = {
+                    command = "agy";
+                    args = ["acp" "--stdio" "--dangerously-skip-permissions"];
+                  };
                 };
+              };
+            };
+            acp = {
+              enabled = true;
+              backend = "acpx";
+              defaultAgent = "antigravity";
+              allowedAgents = [
+                "claude"
+                "codex"
+                "copilot"
+                "cursor"
+                "droid"
+                "gemini"
+                "grok-build"
+                "iflow"
+                "kilocode"
+                "kimi"
+                "kiro"
+                "openclaw"
+                "opencode"
+                "pool"
+                "qwen"
+                "antigravity"
+              ];
+              stream = {
+                deliveryMode = "live";
               };
             };
             update.checkOnStart = false;
