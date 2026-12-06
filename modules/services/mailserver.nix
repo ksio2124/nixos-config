@@ -1,19 +1,14 @@
-{
-  inputs,
-  self,
-  ...
-}: {
-  flake.nixosModules.mailserver = {
-    config,
-    pkgs,
-    lib,
-    ...
-  }: {
-    sops.secrets."mailserver/hashedPasswordFile/k" = {};
-    sops.secrets."mailserver/hashedPasswordFile/i" = {};
-    sops.secrets."mailserver/hashedPasswordFile/c" = {};
-    sops.secrets."mailtrap/api_token" = {};
+{inputs, ...}: {
+  flake.nixosModules.mailserver = {config, ...}: {
+    sops.secrets = {
+      "mailserver/hashedPasswordFile/k" = {};
+      "mailserver/hashedPasswordFile/i" = {};
+      "mailserver/hashedPasswordFile/c" = {};
+      "mailtrap/api_token" = {};
+    };
     containers.mailserver = {
+      # Use the same nixpkgs pin for the container and the mailserver input.
+      nixpkgs = inputs.nixpkgs-mailserver.outPath;
       autoStart = true;
       privateNetwork = true;
       hostAddress = "10.0.0.13";
@@ -32,28 +27,25 @@
         "--bind-ro=/var/lib/acme/mail.ksio2124.com:/var/lib/acme/mail.ksio2124.com:idmap"
       ];
 
-      config = {
-        config,
-        pkgs,
-        lib,
-        ...
-      }: {
+      config = {lib, ...}: {
         imports = [
           inputs.nixos-mailserver.nixosModules.mailserver
         ];
 
         # Container networking
-        networking.useHostResolvConf = false;
-        networking.nameservers = ["10.0.0.13"];
-        networking.firewall = {
-          enable = true;
-          allowedTCPPorts = [
-            25
-            465
-            587
-            993
-            995
-          ];
+        networking = {
+          useHostResolvConf = false;
+          nameservers = ["10.0.0.13"];
+          firewall = {
+            enable = true;
+            allowedTCPPorts = [
+              25
+              465
+              587
+              993
+              995
+            ];
+          };
         };
 
         services.postfix = {
@@ -144,8 +136,8 @@
           };
 
           # Enable recommended protocols
-          enableSubmissionSsl = true; # Port 465
-          enableImapSsl = true; # Port 993
+          listeners.submissions.enable = true; # Port 465
+          listeners.imaps.enable = true; # Port 993
 
           # System contact
           systemContact = "postmaster@ksio2124.com";
