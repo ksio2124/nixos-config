@@ -6,9 +6,10 @@
     ...
   }: {
     sops.secrets."cloudflare-ddns/credentials" = {};
+    sops.secrets."cloudflare-ddns/host-credentials".sopsFile = ./secrets/cloudflare-ddns-host.yaml;
     services.cloudflare-ddns = {
       enable = true;
-      credentialsFile = config.sops.secrets."cloudflare-ddns/credentials".path;
+      credentialsFile = config.sops.secrets."cloudflare-ddns/host-credentials".path;
       domains = [
         "wordpress.ksio2124.com"
         "ksio2124.com"
