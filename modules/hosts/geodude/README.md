@@ -305,3 +305,83 @@ iperf3 process and SSH and NetworkManager were active on generation 8.
 Themis had no worker rules or sets and its existing TCP 5201 listener
 was still PID 171972. This follow-up changed only this README in the
 repository. No Nix evaluation, build, or activation was needed.
+
+## Experimental CPU OPP (2026-12-06)
+
+The Geodude configuration adds only the experimental 1.392 GHz / 1.35 V CPU
+OPP through a ROCK64-specific device-tree overlay. It preserves the stock OPPs,
+CPU governor and thermal trips. Longer stability validation remains necessary;
+the 1.512 GHz test point is not retained in the final configuration.
+
+Themis built the test generation with `nix build --no-write-lock-file --max-jobs
+1 --cores 2 --no-link path:.#nixosConfigurations.geodude.config.system.build.toplevel`;
+the client peak RSS was 427,148 KiB (not aggregate daemon memory). The generated
+DTB contained 1.392 GHz and 1.35 V. On Geodude, generation 10 booted and exposed
+1,392,000 kHz. A 10-second PBKDF2-HMAC-SHA256 CPU test measured 414.29 and
+1,600.42 iterations/s at one and four workers at stock, versus 440.00 and
+1,744.32 at the experimental OPP. The respective four-worker peaks were 59.545
+and 65.000 C. These single short runs are not conclusive comparisons.
+
+A four-worker correctness smoke test stopped at the 68 C guard after 20.04 s,
+with zero mismatches in 34,566 iterations; it did not complete the planned 60 s.
+The test capped the running system at 1,296,000 kHz. Boot generation 8 was
+restored as the default with `nix-env -p /nix/var/nix/profiles/system
+--switch-generation 8`, followed by generation 8's `switch-to-configuration
+boot`. Generation 10 remained running at the temporary stock cap; generation 8
+is the stock default on the next boot. No reboot was performed for the rollback.
+The 1.392 GHz point was not validated for sustained use by that first test.
+
+### Follow-up with a 90 C test cutoff
+
+The live thermal zone exposed passive trips at 70 C and 85 C and a critical
+trip at 95 C. The `vdd_arm` regulator reported a configured maximum of 1.45 V;
+that configuration is not proof of a safe silicon voltage. With passive cooling,
+four workers checked PBKDF2 results repeatedly for 180 seconds per OPP. The
+1.392 GHz run peaked at 79.615 C, recorded zero mismatches in 311,884 iterations,
+and sampled 1.392 GHz throughout. The 1.512 GHz run peaked at 88.846 C, recorded
+zero mismatches in 320,498 iterations, and sampled 1.512/1.392/1.296/1.200 GHz
+354/256/86/12 times respectively; CPU cooling state reached 3. Neither short
+test establishes long-term stability. The 1.512 GHz point approached the 90 C
+guard and throttled; higher voltage or frequency was not tested.
+
+Themis built generation 11 with `nix build --no-write-lock-file --max-jobs 1
+--cores 2 --no-link path:.#nixosConfigurations.geodude.config.system.build.toplevel`;
+client peak RSS was 415,796 KiB, excluding daemon memory. After testing, the
+running generation 11 was capped to 1.296 GHz, and generation 8 was restored as
+the next-boot default. This was not a running-generation rollback. At that time
+the experimental source still enabled both test OPPs.
+
+### Temporary 92 C throttle test
+
+The CPU and GPU cooling maps actually point to trip 1 (85 C), not trip 0
+(70 C). Temporarily changing trip 1 to 92 C and testing 1.512 GHz / 1.45 V
+reached the independent 93 C stop after 84.25 seconds (peak 93.214 C).
+Four workers reported zero mismatches in 156,087 iterations. Frequency
+samples were 796 at 1.512 GHz and 14 at 1.392 GHz; CPU cooling state reached
+1. The test did not complete 180 seconds, so the iteration count is not a
+comparable sustained benchmark. The trip was restored to 85 C, critical trip
+remained 95 C, and the running clock cap was restored to 1.296 GHz. Generation
+11 remained running and generation 8 remained the next-boot default. This was a
+temporary runtime adjustment and is not part of the declarative configuration.
+
+### Deployed 1.392 GHz generation
+
+Generation 12 was built on Themis from the final configuration and booted on
+Geodude. The generated DTB contains the 1.392 GHz / 1.35 V OPP and omits the
+1.512 GHz OPP. The running and profile generations both matched generation 12;
+CPU frequency reached 1.392 GHz in a five-second single-core smoke test, with
+54.583 C peak. SSH and NetworkManager were active, and no units failed. The
+85 C mapped passive trip and 95 C critical trip were unchanged. Stock generation
+8 remains available as `nixos-8-default` via serial boot menu; restore its default
+with `nix-env -p /nix/var/nix/profiles/system --switch-generation 8` followed by
+that generation's `switch-to-configuration boot`, then reboot.
+
+Themis checks used `nix develop --no-write-lock-file --max-jobs 1 --cores 2`
+with Alejandra and `scripts/check-nix.sh` (252,356 KiB peak client RSS), then
+`nix eval --no-write-lock-file --max-jobs 1 --cores 2 --raw` for the Geodude
+system derivation (748,112 KiB), and `nix build --no-write-lock-file --max-jobs
+1 --cores 2 --no-link --print-out-paths` for the Geodude system (415,520 KiB).
+All succeeded; these are client peaks, not aggregate daemon-worker memory.
+The resulting locally built unsigned closure was copied using a one-time
+`--no-check-sigs` from the authenticated configured Themis builder. This smoke
+test and the prior three-minute test do not establish long-term stability.

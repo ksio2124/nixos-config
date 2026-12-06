@@ -1,5 +1,9 @@
 # TODO
 
+## Geodude ROCK64 cooling
+
+- [ ] Buy and install a suitable PWM fan before attempting the 1.512 GHz CPU overclock again; verify fan power, control compatibility, and sustained cooling before testing.
+
 ## Remove temporary GNU config download workaround
 
 - [ ] Remove `scripts/prefetch-gnu-config.sh` once the pinned nixpkgs GNU config downloads work reliably through their original URLs or an upstream mirror fix is included in `flake.lock`.
