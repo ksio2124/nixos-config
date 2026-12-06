@@ -39,6 +39,7 @@
 
       extraInputRules = ''
         iifname "br0" pkttype broadcast accept
+        iifname "virbr-openclaw" ip saddr 192.168.76.2 ip daddr 192.168.76.1 tcp dport 22 accept
       '';
 
       # Strict everywhere; loose on tailscale0, whose policy routing

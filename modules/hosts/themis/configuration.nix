@@ -191,6 +191,7 @@
     # geodude offloads builds to themis via nix buildMachines (root SSH).
     users.users.root.openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKPoSI2b2/sbV+zkXYLT2eTDuS1ewgMawIDyW14ExHj k@ksio2124.com"
+      ''restrict,from="192.168.76.2" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFaSniXk60GBUQW50tWaMXFAetl5qwFxdXDSQKy8P+cO vm@openclawvm''
     ];
 
     # Tailscale client, pointed at our own headscale instance, set up as an
