@@ -92,6 +92,11 @@
         };
         sops.secrets."openrouter/api_key" = {};
         sops.secrets."openrouter/api_key_2" = {};
+        # Cloudflare Terraform token. Enable ONLY after adding the key to
+        # ./secrets/config.yaml (sops edit), otherwise activation fails:
+        #   cloudflare:
+        #     api_token: <token>
+        # sops.secrets."cloudflare/api_token" = {};
         home = {
           username = "vm";
           homeDirectory = "/home/vm";

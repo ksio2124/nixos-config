@@ -1,0 +1,10 @@
+# Terraform state and plans contain sensitive data — keep out of git.
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+crc32*
+*.tfplan
+*.tfvars
+crash.log
