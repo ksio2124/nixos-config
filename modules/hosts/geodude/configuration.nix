@@ -27,6 +27,11 @@
     networking.networkmanager.enable = true;
     services.openssh.enable = true;
 
+    # Match the OpenClaw VM's reserved IPv4 address, as on themis.
+    users.users.root.openssh.authorizedKeys.keys = [
+      ''restrict,from="192.168.76.2" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFaSniXk60GBUQW50tWaMXFAetl5qwFxdXDSQKy8P+cO vm@openclawvm''
+    ];
+
     security.sudo.extraRules = [
       {
         users = ["jack"];
