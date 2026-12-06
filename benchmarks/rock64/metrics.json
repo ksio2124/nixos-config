@@ -1,0 +1,128 @@
+{
+  "cpu_schedutil_1_events_per_second": {
+    "median": 661.69,
+    "trials": [
+      661.69,
+      660.72,
+      670.38
+    ]
+  },
+  "cpu_schedutil_4_events_per_second": {
+    "median": 1966.43,
+    "trials": [
+      1799.52,
+      1966.43,
+      2218.47
+    ]
+  },
+  "cpu_performance_1_events_per_second": {
+    "median": 661.26,
+    "trials": [
+      667.07,
+      658.25,
+      661.26
+    ]
+  },
+  "cpu_performance_4_events_per_second": {
+    "median": 2122.84,
+    "trials": [
+      2098.95,
+      2122.84,
+      2154.78
+    ]
+  },
+  "cpu_ondemand_1_events_per_second": {
+    "median": 664.98,
+    "trials": [
+      665.2,
+      658.74,
+      664.98
+    ]
+  },
+  "cpu_ondemand_4_events_per_second": {
+    "median": 2136.78,
+    "trials": [
+      2249.3,
+      2131.02,
+      2136.78
+    ]
+  },
+  "io_mq-deadline_read_iops": {
+    "median": 1760.24795,
+    "trials": [
+      1771.045791,
+      1760.24795,
+      1711.115554
+    ]
+  },
+  "io_mq-deadline_randread_iops": {
+    "median": 1530.750799,
+    "trials": [
+      1530.750799,
+      1616.290677,
+      1458.009176
+    ]
+  },
+  "io_none_read_iops": {
+    "median": 1673.449033,
+    "trials": [
+      1655.56442,
+      1673.449033,
+      1691.478747
+    ]
+  },
+  "io_none_randread_iops": {
+    "median": 1488.73829,
+    "trials": [
+      1452.585346,
+      1488.73829,
+      1553.803154
+    ]
+  },
+  "io_kyber_read_iops": {
+    "median": 1686.12555,
+    "trials": [
+      1682.063587,
+      1725.909636,
+      1686.12555
+    ]
+  },
+  "io_kyber_randread_iops": {
+    "median": 1507.977663,
+    "trials": [
+      1469.049521,
+      1507.977663,
+      1563.473054
+    ]
+  },
+  "readahead_128_mib_s": {
+    "median": 22.44039249420166,
+    "trials": [
+      22.44039249420166,
+      22.503515243530273,
+      22.000686645507812
+    ]
+  },
+  "readahead_512_mib_s": {
+    "median": 22.574954986572266,
+    "trials": [
+      22.076577186584473,
+      22.59488010406494,
+      22.574954986572266
+    ]
+  },
+  "readahead_2048_mib_s": {
+    "median": 22.35027027130127,
+    "trials": [
+      22.35027027130127,
+      22.44826316833496,
+      20.901371002197266
+    ]
+  },
+  "temperature_c": {
+    "min": 44.545,
+    "max": 67.692,
+    "samples": 1318
+  },
+  "cpu_cooling_max_state": 0
+}

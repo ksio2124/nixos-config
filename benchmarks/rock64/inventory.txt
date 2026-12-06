@@ -1,0 +1,106 @@
+2026-11-04T13:41:01-08:00
+Linux geodude 6.18.58 #1-NixOS SMP PREEMPT @1792571549 aarch64 GNU/Linux
+Architecture:                            aarch64
+CPU op-mode(s):                          32-bit, 64-bit
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               ARM
+Model name:                              Cortex-A53
+Model:                                   4
+Thread(s) per core:                      1
+Core(s) per cluster:                     4
+Socket(s):                               -
+Cluster(s):                              1
+Stepping:                                r0p4
+Frequency boost:                         disabled
+CPU(s) scaling MHz:                      100%
+CPU max MHz:                             1296.0000
+CPU min MHz:                             408.0000
+BogoMIPS:                                48.00
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                256 KiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Not affected
+Vulnerability Spectre v1:                Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:                Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.3Gi       143Mi       9.8Mi       2.5Gi       2.6Gi
+Swap:             0B          0B          0B
+NAME         SIZE TYPE FSTYPE MOUNTPOINTS
+mtdblock0     16M disk        
+mmcblk0     29.7G disk        
+├─mmcblk0p1   30M part        
+└─mmcblk0p2 29.7G part ext4   /nix/store
+                              /
+2000
+70000
+passive
+2000
+85000
+passive
+2000
+95000
+critical
+none [mq-deadline] kyber 
+128
+simple_ondemand
+200000000 300000000 400000000
+1000
+full
+[    0.131449] thermal_sys: Registered thermal governor 'fair_share'
+[    0.131479] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.131492] thermal_sys: Registered thermal governor 'step_wise'
+[    0.131502] thermal_sys: Registered thermal governor 'user_space'
+[    0.131513] thermal_sys: Registered thermal governor 'power_allocator'
+[    1.936172] dwmmc_rockchip ff520000.mmc: IDMAC supports 32-bit address mode.
+[    1.936282] dwmmc_rockchip ff520000.mmc: Using internal DMA controller.
+[    1.936296] dwmmc_rockchip ff520000.mmc: Version ID is 270a
+[    1.936393] dwmmc_rockchip ff520000.mmc: DW MMC controller at irq 41,32 bit host data width,256 deep fifo
+[    1.938120] mmc_host mmc1: card is non-removable.
+[    1.951434] mmc_host mmc1: Bus speed (slot 0) = 400000Hz (slot req 400000Hz, actual 400000HZ div = 0)
+[    1.994554] mmc_host mmc1: Bus speed (slot 0) = 300000Hz (slot req 300000Hz, actual 300000HZ div = 0)
+[    2.041875] mmc_host mmc1: Bus speed (slot 0) = 200000Hz (slot req 200000Hz, actual 200000HZ div = 0)
+[    2.094779] mmc_host mmc1: Bus speed (slot 0) = 100000Hz (slot req 100000Hz, actual 100000HZ div = 0)
+[    2.164193] mmc1: Failed to initialize a non-removable card
+[    2.835035] dwmmc_rockchip ff500000.mmc: IDMAC supports 32-bit address mode.
+[    2.835121] dwmmc_rockchip ff500000.mmc: Using internal DMA controller.
+[    2.835134] dwmmc_rockchip ff500000.mmc: Version ID is 270a
+[    2.835267] dwmmc_rockchip ff500000.mmc: DW MMC controller at irq 46,32 bit host data width,256 deep fifo
+[    2.846629] mmc_host mmc0: Bus speed (slot 0) = 400000Hz (slot req 400000Hz, actual 400000HZ div = 0)
+[    3.017902] mmc_host mmc0: Bus speed (slot 0) = 50000000Hz (slot req 50000000Hz, actual 50000000HZ div = 0)
+[    3.018153] mmc0: new high speed SDHC card at address aaaa
+[    5.227917] dm_mod: module verification failed: signature and/or required key missing - tainting kernel
+[   11.653174] mmcblk0: mmc0:aaaa SC32G 29.7 GiB
+[   11.675912]  mmcblk0: p1 p2
+[   12.919404] EXT4-fs (mmcblk0p2): mounted filesystem 44444444-4444-4444-8888-888888888888 r/w with ordered data mode. Quota mode: none.
+[   21.746907] platform leds: deferred probe pending: leds-gpio: Failed to get GPIO '/leds/led-0'
+[   30.545071] EXT4-fs (mmcblk0p2): re-mounted 44444444-4444-4444-8888-888888888888.
+[   41.107480] lima ff300000.gpu: gp - mali450 version major 0 minor 0
+[   41.107603] lima ff300000.gpu: pp0 - mali450 version major 0 minor 0
+[   41.107761] lima ff300000.gpu: pp1 - mali450 version major 0 minor 0
+[   41.107814] lima ff300000.gpu: l2_cache0 8K, 4-way, 64byte cache line, 128bit external bus
+[   41.107828] lima ff300000.gpu: l2_cache1 64K, 4-way, 64byte cache line, 128bit external bus
+[   41.186938] lima ff300000.gpu: bus rate = 163840000
+[   41.187045] lima ff300000.gpu: mod rate = 163840000
+[   41.211399] [drm] Initialized lima 1.1.0 for ff300000.gpu on minor 0
+[   41.461309] hantro-vpu ff350000.video-codec: registered rockchip,rk3328-vpu-dec as /dev/video1

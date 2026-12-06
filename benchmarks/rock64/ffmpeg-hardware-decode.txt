@@ -1,0 +1,16 @@
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'benchmarks/rock64/baseline/sample.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+  Duration: 00:00:05.00, start: 0.000000, bitrate: 7467 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(progressive), 1280x720 [SAR 1:1 DAR 16:9], 7465 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+[h264_v4l2m2m @ 0xba1f245b8390] Could not find a valid device
+[h264_v4l2m2m @ 0xba1f245b8390] can't configure decoder
+[vist#0:0/h264 @ 0xba1f2458d180] [dec:h264_v4l2m2m @ 0xba1f245b80f0] Error while opening decoder: Invalid argument
+Error opening output file -.
+Error opening output files: Invalid argument

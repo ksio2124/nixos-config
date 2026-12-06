@@ -1,0 +1,2 @@
+/nix/store/3prz857f3bmdxzsz5p3g0aky3i40pdr2-gstreamer-1.28.7-bin/bin/gst-inspect-1.0
+/nix/store/3prz857f3bmdxzsz5p3g0aky3i40pdr2-gstreamer-1.28.7-bin/bin/gst-launch-1.0

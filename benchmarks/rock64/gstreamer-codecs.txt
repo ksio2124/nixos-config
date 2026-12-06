@@ -1,0 +1,23 @@
+Plugin Details:
+  Name                     v4l2codecs
+  Description              V4L2 CODEC Accelerators plugin
+  Filename                 /nix/store/55m3rzp81ypqz78k3hnld3zc06s8fpdh-gst-plugins-bad-1.28.7/lib/gstreamer-1.0/libgstv4l2codecs.so
+  Version                  1.28.7
+  License                  LGPL
+  Source module            gst-plugins-bad
+  Documentation            https://gstreamer.freedesktop.org/documentation/v4l2codecs/
+  Source release date      2026-09-07
+  Binary package           GStreamer Bad Plug-ins source release
+  Origin URL               Unknown package origin
+
+  v4l2slh264dec: V4L2 Stateless H.264 Video Decoder
+  v4l2slmpeg2dec: V4L2 Stateless Mpeg2 Video Decoder
+  v4l2slvideo0h264dec: V4L2 Stateless H.264 Video Decoder
+  v4l2slvp8alphadecodebin: VP8 Alpha Decoder
+  v4l2slvp8dec: V4L2 Stateless VP8 Video Decoder
+  v4l2slvp9alphadecodebin: VP9 Alpha Decoder
+  v4l2slvp9dec: V4L2 Stateless VP9 Video Decoder
+
+  7 features:
+  +-- 7 elements
+

@@ -1,0 +1,6 @@
+Not checking switch inhibitors (action = dry-activate)
+would stop the following units: systemd-sysctl.service
+would activate the configuration...
+would reload the following units: -.mount, dbus-broker.service
+would restart the following units: nix-daemon.service
+would start the following units: systemd-sysctl.service

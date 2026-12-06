@@ -1,0 +1,87 @@
+diff --git a/modules/hosts/geodude/configuration.nix b/modules/hosts/geodude/configuration.nix
+index c488cad..f4f9ce2 100644
+--- a/modules/hosts/geodude/configuration.nix
++++ b/modules/hosts/geodude/configuration.nix
+@@ -7,7 +7,11 @@
+     modules = [self.nixosModules.hostGeodude];
+   };
+ 
+-  flake.nixosModules.hostGeodude = {pkgs, ...}: {
++  flake.nixosModules.hostGeodude = {
++    lib,
++    pkgs,
++    ...
++  }: {
+     imports = [self.nixosModules.nix];
+ 
+     boot.loader.grub.enable = false;
+@@ -23,6 +27,18 @@
+     networking.networkmanager.enable = true;
+     services.openssh.enable = true;
+ 
++    security.sudo.extraRules = [
++      {
++        users = ["jack"];
++        commands = [
++          {
++            command = "ALL";
++            options = ["NOPASSWD"];
++          }
++        ];
++      }
++    ];
++
+     # Preserve the SD image's existing login during the migration to jack.
+     # Existing password hashes are retained; set jack's password before logout.
+     users.users.nixos = {
+@@ -35,6 +51,37 @@
+     i18n.defaultLocale = "en_US.UTF-8";
+     hardware.enableAllFirmware = true;
+     hardware.graphics.enable = true;
++    # Compressed RAM swap avoids SD-card swap writes on this 4 GiB board.
++    zramSwap = {
++      enable = true;
++      algorithm = "lz4";
++      memoryPercent = 50;
++    };
++    boot.kernel.sysctl = {
++      "vm.page-cluster" = 0;
++      # The SD card writes about 15 MiB/s. Bound dirty data rather than
++      # allowing the default 20% of RAM to accumulate before writeback.
++      "vm.dirty_background_bytes" = 16 * 1024 * 1024;
++      "vm.dirty_bytes" = 64 * 1024 * 1024;
++    };
++    fileSystems."/".options = ["noatime"];
++
++    # Bound build/download memory rather than inheriting the shared 500 MiB
++    # download buffer. Keep binary substitutes and the stock kernel.
++    nix.settings = {
++      max-jobs = 1;
++      cores = 4;
++      download-buffer-size = lib.mkForce (64 * 1024 * 1024);
++    };
++
++    # Mainline RK3328 decoders use V4L2 Request, not FFmpeg's stateful M2M
++    # interface. GStreamer's v4l2codecs plugin was tested on both decoders.
++    environment.sessionVariables.GST_PLUGIN_SYSTEM_PATH_1_0 = lib.makeSearchPath "lib/gstreamer-1.0" (with pkgs.gst_all_1; [
++      gstreamer.out
++      gst-plugins-base
++      gst-plugins-good
++      gst-plugins-bad
++    ]);
+     security.rtkit.enable = true;
+     services.pipewire = {
+       enable = true;
+@@ -46,6 +93,12 @@
+       home-manager
+       usbutils
+       alsa-utils
++      gst_all_1.gstreamer
++      gst_all_1.gst-plugins-base
++      gst_all_1.gst-plugins-good
++      gst_all_1.gst-plugins-bad
++      v4l-utils
++      ethtool
+     ];
+ 
+     # Preserve the version from the generated Rock64 configuration.

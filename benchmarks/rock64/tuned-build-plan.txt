@@ -1,0 +1,39 @@
+warning: Git tree '/home/jack/nixos-config' is dirty
+these 34 derivations will be built:
+  /nix/store/0ffhwlwply8k3pis5wh5kppij1yahgfb-initrd-fstab.drv
+  /nix/store/6cca6agxwkjmmsy8g05kzz3f0q1dd3f2-set-environment.drv
+  /nix/store/287j5m1pdacv6vgz0qwxxvldh5jipqag-etc-zshenv.drv
+  /nix/store/3vl9lk4ixqm6p05g4jgfal73kxra77n6-nix.conf.drv
+  /nix/store/2fwq4wv5f1dkkrj42p6fc0b9i7b1kks0-X-Restart-Triggers-nix-daemon.drv
+  /nix/store/2j9a0prsch3zgmmsg6gqp97f9sxkd2rd-zram-generator.conf.drv
+  /nix/store/lsz8c24f7mxwas8idy1z7acvflyv4qhb-system-path.drv
+  /nix/store/x8zwy9vh4jv9ylr6vk8lbnxb8qfhspl9-X-Restart-Triggers-polkit.drv
+  /nix/store/33vnd1gi1zppdz9avp8pgimj720vyq45-unit-polkit.service.drv
+  /nix/store/rknnyqykdim4xl5qp2napy8mpbvd0kmp-unit-initrd-parse-etc.service.drv
+  /nix/store/ibfn8vln4rm5l2wr70ccnsfiw6iyg2vv-initrd-units.drv
+  /nix/store/s91alxjd5f7jyfpsp2dmsmrxn3mv8lfg-initrd-system.conf.drv
+  /nix/store/aaykvk8d2v85ja49v3lfkrw56vkpp1hy-initrd-linux-6.18.58.drv
+  /nix/store/3hp0fr7v02cnvz0d5yf9y710x5qzv6f1-boot.json.drv
+  /nix/store/w0dcpdpw8bp0c6nf00gdblxnccq4zg66-dbus-1.drv
+  /nix/store/5dqb9whrjvw9z9nn0fmh7g17vf30s8pi-X-Restart-Triggers-dbus-broker.drv
+  /nix/store/bl7szshn7g8h1hjknyq89bi5p5q8p20i-system-shutdown.drv
+  /nix/store/nywfdwn8alj6qkbkmw7xspgj9c10f2dx-unit-dbus-broker.service.drv
+  /nix/store/gvil00r80hpvyf9cmlkanvrxdsmg0pc3-user-units.drv
+  /nix/store/jcz4byl3pyf59zcz0l84g3vr5jig9x72-etc-pam-environment.drv
+  /nix/store/aar88s3y0y4wbmhicqf8cflp7glhhxs4-unit-systemd-zram-setup-.service.drv
+  /nix/store/ms4xf6flc9aiks5ir5ng14gjwm3qkr2s-unit-dbus-broker.service.drv
+  /nix/store/vawa96ka25dhpzlbmmb9pcsbd2xjllxn-unit-nix-daemon.service.drv
+  /nix/store/priiw9dwklyknl02kz5fzv03h2i7qp7i-etc-sysctl.d-60-nixos.conf.drv
+  /nix/store/sw7v93dgmz9p0baacxj13a11hr5jy6pf-X-Restart-Triggers-systemd-sysctl.drv
+  /nix/store/yv8yxc3wid6y97nrm5pby4a8x6dc0vw9-unit-systemd-sysctl.service.drv
+  /nix/store/l50hmji5sixf7pwf2krlbm58rmlk2klq-system-units.drv
+  /nix/store/lpyci2375yhsxv691igakwrsvpqxfamq-etc-fstab.drv
+  /nix/store/ra4jcp9xw9q75jqi2grky6q5i5y15akz-user-generators.drv
+  /nix/store/sqn0i3g4s0pj48qkimfibzm4dwzb6lpl-etc-profile.drv
+  /nix/store/wmvk3rv6fzfnq7424zcpnh2wyk28szya-system-generators.drv
+  /nix/store/ng6mhfd3r5cb4avcvxfsnbxfbavig9zb-etc.drv
+  /nix/store/zrx17ahj2vxrl9a8zy4pdqn3cvfhr74j-activate.drv
+  /nix/store/7rrjxsl93na2pw2b3cj6fznxqh5j68qz-nixos-system-geodude-26.11.20261023.3ec6363.drv
+these 2 paths will be fetched (903.5 KiB download, 7.3 MiB unpacked):
+  /nix/store/lk4mvv8s2kgshkk5xp1cd1cmnhbidz9d-v4l-utils-1.32.0-doc
+  /nix/store/8m0nwq7i29ssjbwr39rkb3qrvi1b418l-zram-generator-1.2.1

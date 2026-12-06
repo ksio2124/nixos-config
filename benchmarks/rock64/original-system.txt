@@ -1,0 +1,1 @@
+/nix/store/fvyifjnsk2c7vgrh5s9gq1s4h504nydh-nixos-system-geodude-26.11.20261023.3ec6363

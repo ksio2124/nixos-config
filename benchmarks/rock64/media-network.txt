@@ -1,0 +1,306 @@
+rockchip,rk3328-vpu-dec (platform:ff350000.video-codec):
+	/dev/video1
+	/dev/media1
+
+rkvdec (platform:rkvdec):
+	/dev/video0
+	/dev/media0
+Driver Info:
+	Driver name      : rkvdec
+	Card type        : rkvdec
+	Bus info         : platform:rkvdec
+	Driver version   : 6.18.58
+	Capabilities     : 0x84204000
+		Video Memory-to-Memory Multiplanar
+		Streaming
+		Extended Pix Format
+		Device Capabilities
+	Device Caps      : 0x04204000
+		Video Memory-to-Memory Multiplanar
+		Streaming
+		Extended Pix Format
+Media Driver Info:
+	Driver name      : rkvdec
+	Model            : rkvdec
+	Serial           : 
+	Bus info         : platform:rkvdec
+	Media version    : 6.18.58
+	Hardware revision: 0x00000000 (0)
+	Driver version   : 6.18.58
+Interface Info:
+	ID               : 0x0300000c
+	Type             : V4L Video
+Entity Info:
+	ID               : 0x00000001 (1)
+	Name             : rkvdec-source
+	Function         : V4L2 I/O
+	Pad 0x01000002   : 0: Source
+	  Link 0x02000008: to remote pad 0x1000004 of entity 'rkvdec-proc' (Video Decoder): Data, Enabled, Immutable
+Priority: 2
+Format Video Capture Multiplanar:
+	Width/Height      : 64/48
+	Pixel Format      : 'NV12' (Y/UV 4:2:0)
+	Field             : None
+	Number of planes  : 1
+	Flags             : 
+	Colorspace        : Rec. 709
+	Transfer Function : Default
+	YCbCr/HSV Encoding: Default
+	Quantization      : Default
+	Plane 0           :
+	   Bytes per Line : 64
+	   Size Image     : 6144
+Format Video Output Multiplanar:
+	Width/Height      : 64/48
+	Pixel Format      : 'S264' (H.264 Parsed Slice Data)
+	Field             : None
+	Number of planes  : 1
+	Flags             : 
+	Colorspace        : Rec. 709
+	Transfer Function : Default
+	YCbCr/HSV Encoding: Default
+	Quantization      : Default
+	Plane 0           :
+	   Bytes per Line : 0
+	   Size Image     : 6144
+
+Codec Controls
+
+                     h264_level 0x00990a67 (menu)   : min=0 max=15 default=0 value=0 (1) flags=has-min-max
+				0: 1
+				1: 1b
+				2: 1.1
+				3: 1.2
+				4: 1.3
+				5: 2
+				6: 2.1
+				7: 2.2
+				8: 3
+				9: 3.1
+				10: 3.2
+				11: 4
+				12: 4.1
+				13: 4.2
+				14: 5
+				15: 5.1
+                   h264_profile 0x00990a6b (menu)   : min=1 max=9 default=2 value=2 (Main) flags=has-min-max
+				1: Constrained Baseline
+				2: Main
+				4: High
+				5: High 10
+				6: High 422
+				8: High 10 Intra
+				9: High 422 Intra
+                    vp9_profile 0x00990b00 (menu)   : min=0 max=0 default=0 value=0 (0) flags=has-min-max
+				0: 0
+
+Stateless Codec Controls
+
+               h264_decode_mode 0x00a40900 (menu)   : min=1 max=1 default=1 value=1 (Frame-Based) flags=has-min-max
+				1: Frame-Based
+                h264_start_code 0x00a40901 (menu)   : min=1 max=1 default=1 value=1 (Annex B Start Code) flags=has-min-max
+				1: Annex B Start Code
+    h264_sequence_parameter_set 0x00a40902 (h264-sps): value=unsupported payload type flags=has-payload
+     h264_picture_parameter_set 0x00a40903 (h264-pps): value=unsupported payload type flags=has-payload
+            h264_scaling_matrix 0x00a40904 (h264-scaling-matrix): value=unsupported payload type flags=has-payload
+         h264_decode_parameters 0x00a40907 (h264-decode-params): value=unsupported payload type flags=has-payload
+    vp9_frame_decode_parameters 0x00a40a2c (vp9-frame): value=unsupported payload type flags=has-payload
+      vp9_probabilities_updates 0x00a40a2d (unknown): type=260 value=unsupported payload type flags=has-payload
+ioctl: VIDIOC_ENUM_FMT
+	Type: Video Output Multiplanar
+
+	[0]: 'S264' (H.264 Parsed Slice Data, compressed)
+	[1]: 'VP9F' (VP9 Frame, compressed)
+Driver Info:
+	Driver name      : hantro-vpu
+	Card type        : rockchip,rk3328-vpu-dec
+	Bus info         : platform:ff350000.video-codec
+	Driver version   : 6.18.58
+	Capabilities     : 0x84204000
+		Video Memory-to-Memory Multiplanar
+		Streaming
+		Extended Pix Format
+		Device Capabilities
+	Device Caps      : 0x04204000
+		Video Memory-to-Memory Multiplanar
+		Streaming
+		Extended Pix Format
+Media Driver Info:
+	Driver name      : hantro-vpu
+	Model            : hantro-vpu
+	Serial           : 
+	Bus info         : platform:ff350000.video-codec
+	Media version    : 6.18.58
+	Hardware revision: 0x00000000 (0)
+	Driver version   : 6.18.58
+Interface Info:
+	ID               : 0x0300000c
+	Type             : V4L Video
+Entity Info:
+	ID               : 0x00000001 (1)
+	Name             : rockchip,rk3328-vpu-dec-source
+	Function         : V4L2 I/O
+	Pad 0x01000002   : 0: Source
+	  Link 0x02000008: to remote pad 0x1000004 of entity 'rockchip,rk3328-vpu-dec-proc' (Video Decoder): Data, Enabled, Immutable
+Priority: 2
+Format Video Capture Multiplanar:
+	Width/Height      : 48/48
+	Pixel Format      : 'NV12' (Y/UV 4:2:0)
+	Field             : None
+	Number of planes  : 1
+	Flags             : 
+	Colorspace        : JPEG
+	Transfer Function : Default
+	YCbCr/HSV Encoding: Default
+	Quantization      : Default
+	Plane 0           :
+	   Bytes per Line : 48
+	   Size Image     : 4064
+Format Video Output Multiplanar:
+	Width/Height      : 48/48
+	Pixel Format      : 'S264' (H.264 Parsed Slice Data)
+	Field             : None
+	Number of planes  : 1
+	Flags             : 
+	Colorspace        : JPEG
+	Transfer Function : Default
+	YCbCr/HSV Encoding: Default
+	Quantization      : Default
+	Plane 0           :
+	   Bytes per Line : 0
+	   Size Image     : 4608
+
+Codec Controls
+
+                   h264_profile 0x00990a6b (menu)   : min=0 max=4 default=2 value=2 (Main) flags=has-min-max
+				0: Baseline
+				1: Constrained Baseline
+				2: Main
+				4: High
+
+Stateless Codec Controls
+
+               h264_decode_mode 0x00a40900 (menu)   : min=1 max=1 default=1 value=1 (Frame-Based) flags=has-min-max
+				1: Frame-Based
+                h264_start_code 0x00a40901 (menu)   : min=1 max=1 default=1 value=1 (Annex B Start Code) flags=has-min-max
+				1: Annex B Start Code
+    h264_sequence_parameter_set 0x00a40902 (h264-sps): value=unsupported payload type flags=has-payload
+     h264_picture_parameter_set 0x00a40903 (h264-pps): value=unsupported payload type flags=has-payload
+            h264_scaling_matrix 0x00a40904 (h264-scaling-matrix): value=unsupported payload type flags=has-payload
+         h264_decode_parameters 0x00a40907 (h264-decode-params): value=unsupported payload type flags=has-payload
+           vp8_frame_parameters 0x00a409c8 (vp8-frame): value=unsupported payload type flags=has-payload
+         mpeg_2_sequence_header 0x00a409dc (mpeg2-sequence): value=unsupported payload type flags=has-payload
+          mpeg_2_picture_header 0x00a409dd (mpeg2-picture): value=unsupported payload type flags=has-payload
+   mpeg_2_quantisation_matrices 0x00a409de (mpeg2-quantisation): value=unsupported payload type flags=has-payload
+ioctl: VIDIOC_ENUM_FMT
+	Type: Video Output Multiplanar
+
+	[0]: 'S264' (H.264 Parsed Slice Data, compressed)
+	[1]: 'MG2S' (MPEG-2 Parsed Slice Data, compressed)
+	[2]: 'VP8F' (VP8 Frame, compressed)
+netlink error: Operation not permitted
+Settings for end0:
+	Supported ports: [ TP	 MII ]
+	Supported link modes:   10baseT/Half 10baseT/Full
+	                        100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	Supported pause frame use: Symmetric Receive-only
+	Supports auto-negotiation: Yes
+	Supported FEC modes: Not reported
+	Advertised link modes:  10baseT/Half 10baseT/Full
+	                        100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	Advertised pause frame use: Symmetric Receive-only
+	Advertised auto-negotiation: Yes
+	Advertised FEC modes: Not reported
+	Link partner advertised link modes:  10baseT/Half 10baseT/Full
+	                                     100baseT/Half 100baseT/Full
+	                                     1000baseT/Full
+	Link partner advertised pause frame use: Symmetric Receive-only
+	Link partner advertised auto-negotiation: Yes
+	Link partner advertised FEC modes: Not reported
+	Speed: 1000Mb/s
+	Duplex: Full
+	Auto-negotiation: on
+	master-slave cfg: preferred slave
+	master-slave status: slave
+	Port: Twisted Pair
+	PHYAD: 0
+	Transceiver: external
+	MDI-X: Unknown
+        Current message level: 0x0000003f (63)
+                               drv probe link timer ifdown ifup
+	Link detected: yes
+Features for end0:
+rx-checksumming: on
+tx-checksumming: on
+	tx-checksum-ipv4: on
+	tx-checksum-ip-generic: off [fixed]
+	tx-checksum-ipv6: on
+	tx-checksum-fcoe-crc: off [fixed]
+	tx-checksum-sctp: off [fixed]
+scatter-gather: on
+	tx-scatter-gather: on
+	tx-scatter-gather-fraglist: off [fixed]
+tcp-segmentation-offload: off
+	tx-tcp-segmentation: off [fixed]
+	tx-tcp-ecn-segmentation: off [fixed]
+	tx-tcp-mangleid-segmentation: off [fixed]
+	tx-tcp6-segmentation: off [fixed]
+	tx-tcp-accecn-segmentation: off [fixed]
+generic-segmentation-offload: on
+generic-receive-offload: on
+large-receive-offload: off [fixed]
+rx-vlan-offload: on [fixed]
+tx-vlan-offload: off [fixed]
+ntuple-filters: off [fixed]
+receive-hashing: off [fixed]
+highdma: on [fixed]
+rx-vlan-filter: off [fixed]
+vlan-challenged: off [fixed]
+tx-gso-robust: off [fixed]
+tx-fcoe-segmentation: off [fixed]
+tx-gre-segmentation: off [fixed]
+tx-gre-csum-segmentation: off [fixed]
+tx-ipxip4-segmentation: off [fixed]
+tx-ipxip6-segmentation: off [fixed]
+tx-udp_tnl-segmentation: off [fixed]
+tx-udp_tnl-csum-segmentation: off [fixed]
+tx-gso-partial: off [fixed]
+tx-tunnel-remcsum-segmentation: off [fixed]
+tx-sctp-segmentation: off [fixed]
+tx-esp-segmentation: off [fixed]
+tx-udp-segmentation: off [fixed]
+tx-gso-list: off [fixed]
+tx-nocache-copy: off
+loopback: off [fixed]
+rx-fcs: off [fixed]
+rx-all: off [fixed]
+tx-vlan-stag-hw-insert: off [fixed]
+rx-vlan-stag-hw-parse: on [fixed]
+rx-vlan-stag-filter: off [fixed]
+l2-fwd-offload: off [fixed]
+hw-tc-offload: off [fixed]
+esp-hw-offload: off [fixed]
+esp-tx-csum-hw-offload: off [fixed]
+rx-udp_tunnel-port-offload: off [fixed]
+tls-hw-tx-offload: off [fixed]
+tls-hw-rx-offload: off [fixed]
+rx-gro-hw: off [fixed]
+tls-hw-record: off [fixed]
+rx-gro-list: off
+macsec-hw-offload: off [fixed]
+rx-udp-gro-forwarding: off
+hsr-tag-ins-offload: off [fixed]
+hsr-tag-rm-offload: off [fixed]
+hsr-fwd-offload: off [fixed]
+hsr-dup-offload: off [fixed]
+libva info: VA-API version 1.24.0
+libva info: Trying to open /run/opengl-driver/lib/dri/lima_drv_video.so
+libva info: Trying to open /usr/lib/dri/lima_drv_video.so
+libva info: Trying to open /usr/lib32/dri/lima_drv_video.so
+libva info: Trying to open /usr/lib/x86_64-linux-gnu/dri/lima_drv_video.so
+libva info: Trying to open /usr/lib/i386-linux-gnu/dri/lima_drv_video.so
+libva info: va_openDriver() returns -1
+vaInitialize failed with error code -1 (unknown libva error),exit
+Trying display: drm

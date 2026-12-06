@@ -1,0 +1,35 @@
+2026-11-04T14:04:26-08:00
+/nix/store/n82bs5r9aqj9f02x6h9f711ypvazg325-nixos-system-geodude-26.11.20261023.3ec6363
+/nix/store/n82bs5r9aqj9f02x6h9f711ypvazg325-nixos-system-geodude-26.11.20261023.3ec6363
+/nix/store/6fvx4srn56p1vxalk0zyqrqvzz0jnlx8-linux-6.18.58/Image
+/nix/store/6fvx4srn56p1vxalk0zyqrqvzz0jnlx8-linux-6.18.58/Image
+NAME       TYPE      SIZE USED PRIO
+/dev/zram0 partition 1.9G   0B    5
+NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram0 lz4           1.9G   4K   69B   20K         [SWAP]
+vm.page-cluster = 0
+vm.dirty_background_bytes = 16777216
+vm.dirty_bytes = 67108864
+rw,noatime
+schedutil
+none [mq-deadline] kyber 
+128
+cores = 4
+download-buffer-size = 67108864
+max-jobs = 1
+active
+active
+active
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+inactive
+inactive
+[    0.131449] thermal_sys: Registered thermal governor 'fair_share'
+[    0.131479] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.131492] thermal_sys: Registered thermal governor 'step_wise'
+[    0.131502] thermal_sys: Registered thermal governor 'user_space'
+[    0.131513] thermal_sys: Registered thermal governor 'power_allocator'
+[    2.164193] mmc1: Failed to initialize a non-removable card
+[    5.227917] dm_mod: module verification failed: signature and/or required key missing - tainting kernel
+[   21.746907] platform leds: deferred probe pending: leds-gpio: Failed to get GPIO '/leds/led-0'

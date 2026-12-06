@@ -1,0 +1,12 @@
+Checking switch inhibitors... done
+stopping the following units: systemd-sysctl.service
+activating the configuration...
+setting up /etc...
+reloading user units for jack...
+reloading the following user units: dbus-broker.service
+restarting the following user units: nixos-activation.service
+restarting sysinit-reactivation.target
+reloading the following units: -.mount, dbus-broker.service
+restarting the following units: nix-daemon.service
+starting the following units: systemd-sysctl.service
+the following new units were started: dev-zram0.swap, NetworkManager-dispatcher.service, sys-devices-virtual-block-zram0.device, system-systemd\x2dzram\x2dsetup.slice, systemd-zram-setup@zram0.service

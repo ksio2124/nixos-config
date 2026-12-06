@@ -1,0 +1,36 @@
+Setting pipeline to PAUSED ...
+Pipeline is PREROLLING ...
+/GstPipeline:pipeline0/v4l2slvp8dec:v4l2slvp8dec0.GstPad:sink: caps = video/x-vp8, width=(int)640, height=(int)360, framerate=(fraction)30/1, interlace-mode=(string)progressive, colorimetry=(string)2:0:0:0
+/GstPipeline:pipeline0/v4l2slvp8dec:v4l2slvp8dec0.GstPad:src: caps = video/x-raw, format=(string)NV12, width=(int)640, height=(int)360, interlace-mode=(string)progressive, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, pixel-aspect-ratio=(fraction)1/1, colorimetry=(string)2:0:0:0, framerate=(fraction)30/1
+/GstPipeline:pipeline0/GstFakeSink:fakesink0.GstPad:sink: caps = video/x-raw, format=(string)NV12, width=(int)640, height=(int)360, interlace-mode=(string)progressive, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, pixel-aspect-ratio=(fraction)1/1, colorimetry=(string)2:0:0:0, framerate=(fraction)30/1
+Pipeline is PREROLLED ...
+Setting pipeline to PLAYING ...
+Redistribute latency...
+New clock: GstSystemClock
+Got EOS from element "pipeline0".
+Execution ended after 0:00:00.165869937
+Setting pipeline to NULL ...
+Freeing pipeline ...
+	Command being timed: "/nix/store/3prz857f3bmdxzsz5p3g0aky3i40pdr2-gstreamer-1.28.7-bin/bin/gst-launch-1.0 -v filesrc location=/var/tmp/rock64-codecs.56DTYs/vp8.mkv ! matroskademux ! v4l2slvp8dec ! fakesink sync=false"
+	User time (seconds): 0.28
+	System time (seconds): 0.12
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.42
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 22476
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1057
+	Voluntary context switches: 24
+	Involuntary context switches: 61
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

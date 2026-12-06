@@ -1,0 +1,9 @@
+Running as unit: rock64-memory-test.service
+Validated 384 MiB in 9.332s
+zram mm_stat: 217427968  4474838  7340032        0  7987200      232        0        0        0
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 14.283s
+             CPU time consumed: 13.665s
+                   Memory peak: 192M (swap: 209.6M)
+                      IO Bytes: read 625.1M, written 824.5M

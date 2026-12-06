@@ -1,0 +1,48 @@
+A benchmark for Open GL (ES) 2.0
+
+Options:
+  -b, --benchmark BENCH  A benchmark or options to run: '(scene)?(:opt1=val1)*'
+                         (the option can be used multiple times)
+  -f, --benchmark-file F Load benchmarks to run from a file containing a
+                         list of benchmark descriptions (one per line)
+                         (the option can be used multiple times)
+      --validate         Run a quick output validation test instead of 
+                         running the benchmarks
+      --data-path PATH   Path to glmark2 models, shaders and textures
+                         Default: /nix/store/vh5d80a2abwgbmy9mzag4dk0szcih1lg-glmark2-2023.01/share/glmark2
+      --frame-end METHOD How to end a frame [default,none,swap,finish,readpixels]
+      --swap-mode MODE   How to swap a frame, all modes supported only in the DRM
+                         flavor, 'fifo' available in all flavors to force vsync
+                         [default,immediate,mailbox,fifo]
+      --off-screen       Render to an off-screen surface
+      --visual-config C  The visual configuration to use for the rendering
+                         target: 'id=ID:red=R:green=G:blue=B:alpha=A:buffer=BUF:
+                         stencil=STENCIL:samples=SAMPLES'. The parameters may be
+                         defined in any order, and any omitted parameters assume a
+                         default value of '0' (id, stencil, samples) or '1' (red,
+                         green, blue, alpha, buffer). If 'id' is set to a non-zero
+                         value, all other parameters are ignored
+      --reuse-context    Use a single context for all scenes
+                         (by default, each scene gets its own context)
+  -s, --size WxH         Size of the output window (default: 800x600)
+      --fullscreen       Run in fullscreen mode (equivalent to --size -1x-1)
+      --results RESULTS  The types of results to report for each benchmark,
+                         as a ':' separated list [fps,cpu,shader]
+      --results-file F   The file to save the results to, in the format determined
+                         by the file extension [csv,xml]
+      --winsys-options O A list of 'opt=value' pairs for window system specific
+                         options, separated by ':'
+  -l, --list-scenes      Display information about the available scenes
+                         and their options
+      --show-all-options Show all scene option values used for benchmarks
+                         (only explicitly set options are shown by default)
+      --run-forever      Run indefinitely, looping from the last benchmark
+                         back to the first
+      --annotate         Annotate the benchmarks with on-screen information
+                         (same as -b :show-fps=true:title=#info#)
+  -d, --debug            Display debug messages
+      --version          Display program version
+  -h, --help             Display help
+
+Window System options (pass in --winsys-options):
+  drm-device=DRM-DEVICE  The DRM device to use (default: /dev/dri/renderD128)

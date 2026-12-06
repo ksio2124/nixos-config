@@ -1,0 +1,9 @@
+Doing sha256 ops for 3s on 16384 size blocks: 91462 sha256 ops in 2.76s
+version: 3.5.9
+built on: Tue Sep 29 14:05:00 2026 UTC
+options: bn(64,64)
+compiler: gcc -fPIC -pthread -Wa,--noexecstack -Wall -O3 -DOPENSSL_USE_NODELETE -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG
+CPUINFO: OPENSSL_armcap=0xbd
+The 'numbers' are in 1000s of bytes per second processed.
+type          16384 bytes
+sha256          542939.64k

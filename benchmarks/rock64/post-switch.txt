@@ -1,0 +1,23 @@
+2026-11-04T13:55:40-08:00
+/nix/store/ccaw57xyr6qvcsgyadnfqpkrd0fxs07g-nixos-system-geodude-26.11.20261023.3ec6363
+Linux geodude 6.18.58 #1-NixOS SMP PREEMPT @1792571549 aarch64 GNU/Linux
+NAME       TYPE      SIZE  USED PRIO
+/dev/zram0 partition 1.9G 24.4M    5
+NAME       ALGORITHM DISKSIZE  DATA COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram0 lz4           1.9G 31.2M  2.3M  3.9M         [SWAP]
+lzo-rle lzo [lz4] lz4hc zstd deflate 842 
+vm.page-cluster = 0
+vm.dirty_background_bytes = 16777216
+vm.dirty_bytes = 67108864
+vm.dirty_background_ratio = 0
+vm.dirty_ratio = 0
+rw,noatime
+cores = 4
+download-buffer-size = 67108864
+max-jobs = 1
+active
+active
+active
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.

@@ -1,0 +1,38 @@
+Plugin Details:
+  Name                     coreelements
+  Description              GStreamer core elements
+  Filename                 /nix/store/yzsm4ll70xn9f7ky3vgpay1cfi3cjd02-gstreamer-1.28.7/lib/gstreamer-1.0/libgstcoreelements.so
+  Version                  1.28.7
+  License                  LGPL
+  Source module            gstreamer
+  Documentation            https://gstreamer.freedesktop.org/documentation/coreelements/
+  Source release date      2026-09-07
+  Binary package           GStreamer source release
+  Origin URL               Unknown package origin
+
+  capsfilter: CapsFilter
+  clocksync: ClockSync
+  concat: Concat
+  dataurisrc: data: URI source element
+  downloadbuffer: DownloadBuffer
+  fakesink: Fake Sink
+  fakesrc: Fake Source
+  fdsink: Filedescriptor Sink
+  fdsrc: Filedescriptor Source
+  filesink: File Sink
+  filesrc: File Source
+  funnel: Funnel pipe fitting
+  identity: Identity
+  input-selector: Input selector
+  multiqueue: MultiQueue
+  output-selector: Output selector
+  queue: Queue
+  queue2: Queue 2
+  streamiddemux: Streamid Demux
+  tee: Tee pipe fitting
+  typefind: TypeFind
+  valve: Valve element
+
+  22 features:
+  +-- 22 elements
+

@@ -1,0 +1,2 @@
+v4l2slh264dec: two decoded frames match software byte-for-byte
+v4l2slvideo0h264dec: two decoded frames match software byte-for-byte

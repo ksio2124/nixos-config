@@ -1,0 +1,20 @@
+Input #0, lavfi, from 'testsrc2=size=640x360:rate=30':
+  Duration: N/A, start: 0.000000, bitrate: N/A
+  Stream #0:0: Video: wrapped_avframe, yuv420p, 640x360 [SAR 1:1 DAR 16:9], 30 fps, 30 tbr, 30 tbn
+Stream mapping:
+  Stream #0:0 -> #0:0 (wrapped_avframe (native) -> vp8 (libvpx))
+Press [q] to stop, [?] for help
+[libvpx @ 0xb769bbdaa520] v1.17.0
+[libvpx @ 0xb769bbdaa520] Neither bitrate nor constrained quality specified, using default CRF of 32 and bitrate of 256kbit/sec
+Output #0, matroska, to '/var/tmp/rock64-codecs.56DTYs/vp8.mkv':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Stream #0:0: Video: vp8 (VP80 / 0x30385056), yuv420p(tv, progressive), 640x360 [SAR 1:1 DAR 16:9], q=2-31, 256 kb/s, 30 fps, 1k tbn
+    Metadata:
+      encoder         : Lavc63.1.102 libvpx
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    6 fps=0.0 q=63.0 size=       1KiB time=00:00:00.20 bitrate=  21.0kbits/s speed=0.398x elapsed=0:00:00.50    frame=   15 fps= 15 q=63.0 size=       1KiB time=00:00:00.50 bitrate=   8.4kbits/s speed=0.499x elapsed=0:00:01.00    frame=   23 fps= 15 q=63.0 size=       1KiB time=00:00:00.76 bitrate=   5.5kbits/s speed=0.51x elapsed=0:00:01.50    [out#0/matroska @ 0xb769bbda9b80] video:48KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 1.591647%
+frame=   30 fps= 17 q=63.0 Lsize=      49KiB time=00:00:01.00 bitrate= 397.8kbits/s speed=0.582x elapsed=0:00:01.71    
+bench: utime=3.739s stime=0.065s rtime=1.726s
+bench: maxrss=51776KiB
