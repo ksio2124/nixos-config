@@ -55,6 +55,7 @@
       # forward-allow already has "ct status dnat accept" (covers the mail
       # port forward below); networking.nat adds "internal ifaces -> wan".
       extraForwardRules = ''
+        iifname "virbr-openclaw" oifname "br0" ip saddr 192.168.76.2 ip daddr 192.168.1.235 tcp dport 22 accept comment "OpenClaw VM SSH to Geodude"
         oifname "br-isolated" tcp dport { 80, 443, 8883 } accept comment "container web + mqtts (IPv6 direct, IPv4 via host proxy)"
         ip daddr 10.0.0.14 tcp dport { ${lib.concatMapStringsSep ", " toString mailPorts} } accept comment "mailserver from LAN (split-horizon DNS)"
         iifname "br-isolated" oifname "ve-mailserver" ip6 daddr fdcf:4b47:cf30:1::2 tcp dport { 465, 993 } accept comment "Nextcloud to mailserver"
