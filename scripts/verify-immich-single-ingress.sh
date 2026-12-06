@@ -274,6 +274,7 @@ check_address "$apex_a" "$wan_v4" "Public apex A"
 check_address "$apex_aaaa" "$wan_v6" "Public apex AAAA"
 if [[ "$STAGE" == "pre-cutover" ]]; then
   check_address "$immich_a" "$wan_v4" "Public Immich A"
+  warn "The public Immich AAAA fallback address and off-LAN reachability require the manual checks in the runbook."
 else
   check_address "$(json_answers "$immich_a_json" 1 ksio2124.com)" "$wan_v4" "Public Immich CNAME target A"
   check_address "$(json_answers "$immich_aaaa_json" 28 ksio2124.com)" "$wan_v6" "Public Immich CNAME target AAAA"
@@ -304,6 +305,5 @@ printf '\nSummary: %d passed, %d warnings, %d failed\n' "$pass_count" "$warn_cou
 if (( fail_count > 0 )); then
   exit 1
 fi
-if [[ "$STAGE" != "pre-cutover" ]]; then
-  exit 3
-fi
+# Automated checks never prove the required off-LAN/manual evidence.
+exit 3
