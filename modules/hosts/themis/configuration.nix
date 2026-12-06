@@ -167,18 +167,6 @@
       settings.rpc-bind-address = "127.0.0.1";
     };
 
-    security.sudo.extraRules = [
-      {
-        users = ["jack"];
-        commands = [
-          {
-            command = "ALL";
-            options = ["NOPASSWD"];
-          }
-        ];
-      }
-    ];
-
     # Enable the OpenSSH daemon.
     services.openssh = {
       enable = true;
