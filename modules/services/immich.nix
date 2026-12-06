@@ -40,7 +40,6 @@
       #   };
       # };v
       extraFlags = [
-        "--load-credential=cloudflare-ddns-credentials:${config.sops.secrets."cloudflare-ddns/credentials".path}"
         "--load-credential=immich-secretsFile:${config.sops.secrets."immich/secretsFile".path}"
         "--bind=/mypool/immich:/mypool/immich:idmap"
         # "--bind=/dev/dri/card0:/dev/dri/card0"
@@ -76,6 +75,9 @@
         };
         # hardware.intel-gpu-tools.enable = true;
         networking.nameservers = ["fdcf:4b47:cf30::1"];
+        # Stage 1 single-ingress pilot: retain container nginx/ACME/80+443
+        # until public AAAA is cut over to themis and active IPv6 connections
+        # drain; remove them in Stage 3 post-cutover cleanup.
         services.nginx.enable = true;
         services.nginx.virtualHosts."immich.ksio2124.com" = {
           forceSSL = true;
@@ -116,13 +118,8 @@
           acceptTerms = true;
           defaults.email = "ksio2124@protonmail.ch";
         };
-        services.cloudflare-ddns = {
-          enable = true;
-          credentialsFile = "/run/credentials/@system/cloudflare-ddns-credentials";
-          ip6Domains = [
-            "immich.ksio2124.com"
-          ];
-        };
+        # Container DDNS removed: single-ingress DNS is host/OpenTofu-owned
+        # (and container DDNS was failing with invalid token 9109).
         # Prevent the host from overwriting resolv.conf with its own potentially invalid one
         networking.useHostResolvConf = false;
 

@@ -24,6 +24,8 @@
         # ULA IPv6 address (see virtualHosts."nextcloud.ksio2124.com"
         # below). IPv6 clients keep going straight to the container.
         "nextcloud.ksio2124.com"
+        # Keep Immich's A updater during Stage 1; remove only in the coordinated
+        # Stage 2 CNAME-to-apex cutover.
         "immich.ksio2124.com"
         "onlyoffice.ksio2124.com"
         "anki-sync-server.ksio2124.com"
@@ -72,6 +74,10 @@
         "anki-sync-server.ksio2124.com"
       ];
       dnsProvider = "cloudflare";
+      # Use an external resolver for the DNS-01 propagation check so
+      # unbound's split-horizon local-data for immich.ksio2124.com
+      # cannot leave stale negative-cache entries for _acme-challenge.
+      dnsResolver = "1.1.1.1:53";
       credentialFiles."CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets."garage/cloudflareDnsToken".path;
     };
     # Host nginx for ACME HTTP-01 challenge for mail subdomain
@@ -139,17 +145,18 @@
           '';
         };
       };
-      # IPv4 entry points for the IPv6-only application containers.
+      # Host terminates TLS for immich and proxies directly to native
+      # immich-server over its br-isolated ULA IPv6 address (port 2283).
+      # Public AAAA still points at the container until DNS ownership and
+      # external IPv6 validation are cleared for Stage 2 cutover.
       virtualHosts."immich.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::13]";
+          proxyPass = "http://[fdcf:4b47:cf30::13]:2283";
           proxyWebsockets = true;
           recommendedProxySettings = true;
           extraConfig = ''
-            proxy_ssl_server_name on;
-            proxy_ssl_name immich.ksio2124.com;
             client_max_body_size 50000M;
             proxy_read_timeout   600s;
             proxy_send_timeout   600s;
@@ -157,6 +164,7 @@
           '';
         };
       };
+      # IPv4 entry points for the remaining IPv6-only application containers.
       virtualHosts."onlyoffice.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
