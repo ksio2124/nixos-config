@@ -39,9 +39,10 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
 
     import-tree.url = "github:vic/import-tree";
+    nixpkgs-mailserver.url = "github:NixOS/nixpkgs/3fa8acbc070dd90e4fca0ddf94ed5d7a891c889b";
     nixos-mailserver = {
       url = "gitlab:simple-nixos-mailserver/nixos-mailserver/main";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-mailserver";
     };
   };
   outputs = inputs:
