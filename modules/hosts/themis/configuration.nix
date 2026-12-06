@@ -182,8 +182,16 @@
     # Enable the OpenSSH daemon.
     services.openssh = {
       enable = true;
-      settings.PasswordAuthentication = true;
+      settings = {
+        PasswordAuthentication = true;
+        PermitRootLogin = "prohibit-password";
+      };
     };
+
+    # geodude offloads builds to themis via nix buildMachines (root SSH).
+    users.users.root.openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKPoSI2b2/sbV+zkXYLT2eTDuS1ewgMawIDyW14ExHj k@ksio2124.com"
+    ];
 
     # Tailscale client, pointed at our own headscale instance, set up as an
     # exit node. authKeyFile auto-starts+authenticates it on boot; the

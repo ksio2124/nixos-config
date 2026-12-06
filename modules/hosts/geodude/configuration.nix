@@ -39,6 +39,33 @@
       }
     ];
 
+    # Offload builds from geodude to themis over the LAN (geodude is not on
+    # Tailscale). themis br0 = 192.168.1.1/24; SSH port 22 is allowed on br0.
+    # Authorize geodude's root key on themis and pin themis's verified host key
+    # in root's known_hosts on geodude before activating this configuration.
+    nix = {
+      distributedBuilds = true;
+      settings = {
+        builders = ["@/etc/nix/machines"];
+        # Disable local builds and bound download memory on geodude.
+        max-jobs = 0;
+        cores = 4;
+        download-buffer-size = lib.mkForce (64 * 1024 * 1024);
+      };
+      buildMachines = [
+        {
+          hostName = "192.168.1.1";
+          sshUser = "root";
+          sshKey = "/root/.ssh/id_ed25519";
+          systems = ["aarch64-linux" "x86_64-linux"];
+          maxJobs = 8;
+          speedFactor = 2;
+          supportedFeatures = ["nixos-test" "benchmark" "big-parallel"];
+          mandatoryFeatures = [];
+        }
+      ];
+    };
+
     time.timeZone = "America/Los_Angeles";
     i18n.defaultLocale = "en_US.UTF-8";
     hardware.enableAllFirmware = true;
@@ -55,14 +82,6 @@
       # allowing the default 20% of RAM to accumulate before writeback.
       "vm.dirty_background_bytes" = 16 * 1024 * 1024;
       "vm.dirty_bytes" = 64 * 1024 * 1024;
-    };
-
-    # Bound build/download memory rather than inheriting the shared 500 MiB
-    # download buffer. Keep binary substitutes and the stock kernel.
-    nix.settings = {
-      max-jobs = 1;
-      cores = 4;
-      download-buffer-size = lib.mkForce (64 * 1024 * 1024);
     };
 
     # Mainline RK3328 decoders use V4L2 Request, not FFmpeg's stateful M2M
