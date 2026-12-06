@@ -189,9 +189,8 @@
     };
 
     # geodude offloads builds to themis via nix buildMachines (root SSH).
-    # INSERT: geodude's root SSH public key (ssh-ed25519 ...):
     users.users.root.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAINSERT_GEODUDE_ROOT_PUBKEY_HERE"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKPoSI2b2/sbV+zkXYLT2eTDuS1ewgMawIDyW14ExHj k@ksio2124.com"
     ];
 
     # Tailscale client, pointed at our own headscale instance, set up as an
