@@ -237,7 +237,7 @@
                   timeoutSeconds = 120;
                   agents.antigravity = {
                     command = "agy";
-                    args = ["acp" "--stdio"];
+                    args = ["acp" "--stdio" "--dangerously-skip-permissions"];
                   };
                 };
               };
