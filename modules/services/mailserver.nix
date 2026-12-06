@@ -136,8 +136,8 @@
           };
 
           # Enable recommended protocols
-          enableSubmissionSsl = true; # Port 465
-          enableImapSsl = true; # Port 993
+          listeners.submissions.enable = true; # Port 465
+          listeners.imaps.enable = true; # Port 993
 
           # System contact
           systemContact = "postmaster@ksio2124.com";
