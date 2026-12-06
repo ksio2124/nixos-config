@@ -8,10 +8,18 @@
     ddns = themisCfg.services.cloudflare-ddns;
     hostNginx = themisCfg.services.nginx;
     immichVhost = hostNginx.virtualHosts."immich.ksio2124.com";
+    fallbackVhost = immichCfg.services.nginx.virtualHosts."immich.ksio2124.com";
     proxyCert = themisCfg.security.acme.certs."ipv4-container-proxies";
     unboundServer = themisCfg.services.unbound.settings.server;
     wanPorts = themisCfg.networking.firewall.interfaces.wan.allowedTCPPorts;
     br0Ports = themisCfg.networking.firewall.interfaces.br0.allowedTCPPorts;
+
+    # Match the nginx module's listener precedence for this default-listener vhost.
+    usesDefaultListeners =
+      immichVhost.listen
+      == []
+      && hostNginx.defaultListen == []
+      && immichVhost.listenAddresses == [];
 
     proxyCertDomains = [proxyCert.domain] ++ proxyCert.extraDomainNames;
 
@@ -21,7 +29,14 @@
         message = "themis host nginx must be enabled for immich single-ingress";
       }
       {
-        assertion = immichVhost.forceSSL == true;
+        assertion =
+          usesDefaultListeners
+          && builtins.elem "0.0.0.0" hostNginx.defaultListenAddresses
+          && builtins.elem "[::0]" hostNginx.defaultListenAddresses;
+        message = "Immich host nginx must use the default wildcard listeners for IPv4 and IPv6";
+      }
+      {
+        assertion = immichVhost.forceSSL;
         message = "themis nginx virtualHost immich.ksio2124.com must enforce HTTPS (forceSSL = true)";
       }
       {
@@ -33,11 +48,11 @@
         message = "themis nginx virtualHost immich.ksio2124.com must proxy directly to immich-server on [fdcf:4b47:cf30::13]:2283";
       }
       {
-        assertion = immichVhost.locations."/".proxyWebsockets == true;
+        assertion = immichVhost.locations."/".proxyWebsockets;
         message = "themis nginx virtualHost immich.ksio2124.com must enable proxyWebsockets";
       }
       {
-        assertion = immichVhost.locations."/".recommendedProxySettings == true;
+        assertion = immichVhost.locations."/".recommendedProxySettings;
         message = "themis nginx virtualHost immich.ksio2124.com must enable recommendedProxySettings";
       }
       {
@@ -62,7 +77,7 @@
       }
       {
         assertion = builtins.elem ''"immich.ksio2124.com." transparent'' unboundServer.local-zone;
-        message = "unbound local-zone must keep immich.ksio2124.com. transparent so _acme-challenge TXT queries forward";
+        message = "unbound local-zone must keep immich.ksio2124.com. transparent to allow normal resolution for unconfigured names below it";
       }
       {
         assertion =
@@ -89,41 +104,42 @@
         assertion =
           immichCfg.services.immich.enable
           && immichCfg.services.immich.host == "::"
+          && immichCfg.services.immich.port == 2283
           && immichCfg.services.immich.openFirewall;
-        message = "containers.immich must run immich-server on :: with openFirewall = true";
+        message = "containers.immich must run immich-server on [::]:2283 with openFirewall = true";
       }
       {
         assertion = !(immichCfg.services.cloudflare-ddns.enable or false);
         message = "containers.immich must keep container cloudflare-ddns disabled";
       }
-      # Pre-cutover Stage 1/2-readiness ordering guard:
-      # While public DNS still has immich A/AAAA records and container nginx
-      # IPv6 fallback is retained, host ip4Domains must retain immich.ksio2124.com.
-      # When Stage 2 cuts Cloudflare DNS to CNAME -> ksio2124.com and removes
-      # immich.ksio2124.com from ip4Domains, update this Stage 2 invariant.
+      # This check covers the committed Stage 1 configuration. Stage 2
+      # must remove the updater from the running generation before publishing
+      # the CNAME, then retain the container fallback through the drain.
+      {
+        assertion = builtins.elem "immich.ksio2124.com" ddns.ip4Domains;
+        message = "Stage 1 must keep immich.ksio2124.com in host ip4Domains";
+      }
       {
         assertion =
-          builtins.elem "immich.ksio2124.com" ddns.ip4Domains
-          && immichCfg.services.nginx.enable
+          immichCfg.services.nginx.enable
+          && fallbackVhost.forceSSL
+          && fallbackVhost.enableACME
+          && fallbackVhost.locations."/".proxyPass == "http://[::1]:2283"
           && builtins.elem 80 immichCfg.networking.firewall.allowedTCPPorts
           && builtins.elem 443 immichCfg.networking.firewall.allowedTCPPorts;
-        message = "pre-cutover stage must keep immich.ksio2124.com in host ip4Domains and retain container nginx/80+443 fallback until DNS cutover and drain";
+        message = "Stage 1 must retain container HTTPS, ACME, and ports 80/443 for IPv6 fallback";
       }
     ];
 
     failures = map (item: item.message) (builtins.filter (item: !item.assertion) invariants);
     checked = assert lib.assertMsg (failures == []) (lib.concatStringsSep "\n" failures); true;
   in {
-    checks.immich-single-ingress = pkgs.runCommand "check-immich-single-ingress" {} ''
-      ${
-        if checked
-        then "true"
-        else "false"
-      }
-      mkdir -p "$out"
-      cat > "$out/result.txt" <<'EOF'
-      immich-single-ingress pre-cutover invariants passed (${toString (builtins.length invariants)} checks)
-      EOF
-    '';
+    checks.immich-single-ingress = assert checked;
+      pkgs.runCommand "check-immich-single-ingress" {} ''
+        mkdir -p "$out"
+        cat > "$out/result.txt" <<'EOF'
+        immich-single-ingress pre-cutover invariants passed (${toString (builtins.length invariants)} checks)
+        EOF
+      '';
   };
 }

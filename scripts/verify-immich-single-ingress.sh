@@ -14,12 +14,14 @@ Usage: scripts/verify-immich-single-ingress.sh [--stage STAGE] [--ssh USER@HOST]
 Stages:
   pre-cutover         Verify Stage 1 health + report Stage 2 blockers (default)
   stage2-post-cutover Verify CNAME-to-apex DNS cutover, host dual-stack serving, and DDNS state
-  stage3-drain        Verify container nginx IPv6 fallback has drained before Stage 3 cleanup
+  stage3-drain        Check the container socket snapshot (see runbook for the drain gate)
 
 Options:
   --ssh USER@HOST     Run host/container checks on remote themis over SSH
   --ssh-opts "OPTS"   Additional options passed to ssh (e.g. "-F /dev/null -o ...")
   -h, --help          Show this help
+
+Exit 3 means automated checks passed and the runbook still requires manual evidence.
 EOF
 }
 
@@ -56,6 +58,8 @@ case "$STAGE" in
     exit 2
     ;;
 esac
+
+command -v python3 >/dev/null || { echo "Python 3 is required to validate DNS responses." >&2; exit 2; }
 
 pass_count=0
 warn_count=0
@@ -103,7 +107,7 @@ run_on_themis() {
 doh_query() {
   local name="$1"
   local rtype="$2"
-  curl -fsS --max-time 8 \
+  curl -q -fsS --max-time 12 \
     "https://cloudflare-dns.com/dns-query?name=${name}&type=${rtype}" \
     -H "accept: application/dns-json"
 }
@@ -111,17 +115,31 @@ doh_query() {
 json_answers() {
   local json="$1"
   local want_type="$2"
-  if command -v python3 >/dev/null 2>&1; then
-    python3 -c '
-import json, sys
-want = int(sys.argv[1])
+  local owner="$3"
+  python3 -c '
+import ipaddress, json, sys
+want, owner = int(sys.argv[1]), sys.argv[2]
 data = json.load(sys.stdin)
+if data["Status"] != 0 or data.get("TC", False):
+    sys.exit(f"Unusable DNS response for {owner}: {data}")
 for ans in data.get("Answer", []):
-    if ans.get("type") == want:
-        print(ans.get("data", ""))
-' "$want_type" <<<"$json"
+    if ans["type"] == want and ans["name"].lower().rstrip(".") == owner:
+        value = ans["data"]
+        print(str(ipaddress.ip_address(value)) if want in (1, 28)
+              else value.lower().rstrip("."))
+' "$want_type" "$owner" <<<"$json"
+}
+
+check_address() {
+  local actual="$1" expected="$2" label="$3"
+  if python3 -c '
+import ipaddress, sys
+address = ipaddress.ip_address(sys.argv[2])
+sys.exit(sys.argv[1].split() != [str(address)])
+' "$actual" "$expected"; then
+    pass "$label matches the current WAN address"
   else
-    printf '%s\n' "$json"
+    fail "$label does not match the current WAN address ($expected)"
   fi
 }
 
@@ -134,11 +152,11 @@ immich_a_json="$(doh_query immich.ksio2124.com A)"
 immich_aaaa_json="$(doh_query immich.ksio2124.com AAAA)"
 immich_cname_json="$(doh_query immich.ksio2124.com CNAME)"
 
-apex_a="$(json_answers "$apex_a_json" 1 | tr '\n' ' ' | sed 's/ $//')"
-apex_aaaa="$(json_answers "$apex_aaaa_json" 28 | tr '\n' ' ' | sed 's/ $//')"
-immich_a="$(json_answers "$immich_a_json" 1 | tr '\n' ' ' | sed 's/ $//')"
-immich_aaaa="$(json_answers "$immich_aaaa_json" 28 | tr '\n' ' ' | sed 's/ $//')"
-immich_cname="$(json_answers "$immich_cname_json" 5 | tr '\n' ' ' | sed 's/ $//')"
+apex_a="$(json_answers "$apex_a_json" 1 ksio2124.com)"
+apex_aaaa="$(json_answers "$apex_aaaa_json" 28 ksio2124.com)"
+immich_a="$(json_answers "$immich_a_json" 1 immich.ksio2124.com)"
+immich_aaaa="$(json_answers "$immich_aaaa_json" 28 immich.ksio2124.com)"
+immich_cname="$(json_answers "$immich_cname_json" 5 immich.ksio2124.com)"
 
 printf '  ksio2124.com A: %s\n' "${apex_a:-<none>}"
 printf '  ksio2124.com AAAA: %s\n' "${apex_aaaa:-<none>}"
@@ -146,47 +164,77 @@ printf '  immich.ksio2124.com CNAME: %s\n' "${immich_cname:-<none>}"
 printf '  immich.ksio2124.com A: %s\n' "${immich_a:-<none>}"
 printf '  immich.ksio2124.com AAAA: %s\n' "${immich_aaaa:-<none>}"
 
-if [[ -n "$apex_a" && -n "$apex_aaaa" ]]; then
-  pass "Apex ksio2124.com publishes both A and AAAA"
-else
-  fail "Apex ksio2124.com is missing A or AAAA"
-fi
-
 if [[ "$STAGE" == "pre-cutover" ]]; then
   if [[ -z "$immich_cname" && -n "$immich_a" && -n "$immich_aaaa" ]]; then
-    warn "Public DNS is still pre-cutover (immich A + AAAA exist; not yet CNAME -> ksio2124.com)"
-  elif [[ "$immich_cname" == "ksio2124.com." || "$immich_cname" == "ksio2124.com" ]]; then
-    pass "Public DNS already shows immich CNAME -> ksio2124.com"
+    pass "Public DNS has the Stage 1 Immich A and AAAA records"
   else
-    warn "Unexpected pre-cutover DNS state for immich.ksio2124.com"
+    fail "Expected direct Immich A and AAAA records at Stage 1"
   fi
 else
-  if [[ "$immich_cname" == "ksio2124.com." || "$immich_cname" == "ksio2124.com" ]]; then
-    pass "immich.ksio2124.com CNAME points to ksio2124.com"
-  else
-    fail "immich.ksio2124.com CNAME does not point to ksio2124.com"
-  fi
+  check_eq "$immich_cname" "ksio2124.com" \
+    "Public Immich CNAME points to the apex" "Public Immich CNAME differs from the apex"
+  for rrset in "$immich_a_json" "$immich_aaaa_json"; do
+    check_eq "$(json_answers "$rrset" 5 immich.ksio2124.com)" "ksio2124.com" \
+      "Public address response contains the apex CNAME" "Public address response lacks the apex CNAME"
+  done
+  check_eq "$immich_a$immich_aaaa" "" \
+    "Public address responses contain no direct Immich addresses" "Unexpected direct Immich address"
 fi
 
 echo "--- 2. Host & Container Checks on themis ---"
 remote_out="$(run_on_themis <<'REMOTE_EOF'
 set -euo pipefail
-wan_v4="$(ip -4 -o addr show dev wan | awk '{print $4}' | cut -d/ -f1 | head -n1)"
-wan_v6="$(ip -6 -o addr show dev wan scope global | awk '{print $4}' | cut -d/ -f1 | head -n1)"
+# Select the source address the WAN would actually use, rather than the
+# first assigned address (which may be deprecated or temporary).
+wan_source() {
+  ip "$1" route get "$2" oif wan |
+    awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i+1); exit}}'
+}
+wan_v4="$(wan_source -4 1.1.1.1)"
+wan_v6="$(wan_source -6 2606:4700:4700::1111)"
+[[ -n "$wan_v4" && -n "$wan_v6" ]]
+host="immich.ksio2124.com"
+ping_path="/api/server/ping"
+curl_direct() {
+  curl -q --noproxy '*' --connect-timeout 5 --max-time 10 -fsS "$@"
+}
+check_ping() {
+  local body
+  if body="$(curl_direct --resolve "$host:443:$1" "https://$host$ping_path")" &&
+    [[ "$body" =~ ^[[:space:]]*\{[[:space:]]*\"res\"[[:space:]]*:[[:space:]]*\"pong\"[[:space:]]*\}[[:space:]]*$ ]]; then
+    echo pong
+  else
+    echo failed
+  fi
+}
 echo "GEN=$(readlink -f /run/current-system)"
 echo "WAN_V4=${wan_v4}"
 echo "WAN_V6=${wan_v6}"
 echo "NGINX_ACTIVE=$(systemctl is-active nginx || true)"
 echo "UNBOUND_ACTIVE=$(systemctl is-active unbound || true)"
 echo "DDNS_ACTIVE=$(systemctl is-active cloudflare-ddns || true)"
-echo "DDNS_AUTH_ERRS=$(journalctl -u cloudflare-ddns --since '15 minutes ago' --no-pager 2>/dev/null | grep -c 'Invalid access token' || true)"
+invocation="$(systemctl show cloudflare-ddns -p InvocationID --value)"
+[[ -n "$invocation" ]]
+ddns_log="$(journalctl -u cloudflare-ddns "_SYSTEMD_INVOCATION_ID=$invocation" \
+  --since '30 minutes ago' --no-pager -o cat)"
+echo "DDNS_ERRORS=$(awk '/Failed to|Invalid access token|exceeded available rate limit/ {n++} END {print n+0}' <<<"$ddns_log")"
+for record in A AAAA; do
+  # Cached messages alone cannot establish successful Cloudflare API access.
+  echo "DDNS_${record}=$(awk -v rr="$record" '
+    index($0, "The " rr " records for ksio2124.com are already up to date") &&
+    !index($0, "(cached)") {n++}
+    END {print n+0}
+  ' <<<"$ddns_log")"
+done
 echo "IMMICH_CONTAINER_ACTIVE=$(systemctl is-active container@immich || true)"
 echo "IMMICH_SERVER_ACTIVE=$(nixos-container run immich -- systemctl is-active immich-server || true)"
 echo "IMMICH_NGINX_ACTIVE=$(nixos-container run immich -- systemctl is-active nginx || true)"
-echo "HOST_V4_CODE=$(curl -s -o /dev/null -w '%{http_code}' -4 --resolve "immich.ksio2124.com:443:${wan_v4}" https://immich.ksio2124.com/api/server/ping || echo 000)"
-echo "HOST_V6_CODE=$(curl -s -o /dev/null -w '%{http_code}' -6 --resolve "immich.ksio2124.com:443:${wan_v6}" https://immich.ksio2124.com/api/server/ping || echo 000)"
-echo "HOST_V6_REDIR=$(curl -s -o /dev/null -w '%{http_code}' -6 --resolve "immich.ksio2124.com:80:${wan_v6}" http://immich.ksio2124.com/api/server/ping || echo 000)"
-echo "CONTAINER_ESTABLISHED=$(nixos-container run immich -- ss -H -tn state established '( sport = :443 or sport = :80 )' | wc -l)"
+echo "HOST_V4_PING=$(check_ping "$wan_v4")"
+echo "HOST_V6_PING=$(check_ping "[$wan_v6]")"
+echo "HOST_V6_REDIR=$(curl_direct -o /dev/null -w '%{http_code} %{redirect_url}' \
+  --resolve "$host:80:[$wan_v6]" "http://$host$ping_path" || true)"
+sockets="$(nixos-container run immich -- ss -H -tn '( sport = :443 or sport = :80 )')"
+echo "CONTAINER_OPEN=$(awk 'NF && $1 != "TIME-WAIT" {n++} END {print n+0}' <<<"$sockets")"
 REMOTE_EOF
 )"
 
@@ -201,14 +249,16 @@ wan_v6="$(get_kv WAN_V6)"
 nginx_active="$(get_kv NGINX_ACTIVE)"
 unbound_active="$(get_kv UNBOUND_ACTIVE)"
 ddns_active="$(get_kv DDNS_ACTIVE)"
-ddns_auth_errs="$(get_kv DDNS_AUTH_ERRS)"
+ddns_errors="$(get_kv DDNS_ERRORS)"
+ddns_a="$(get_kv DDNS_A)"
+ddns_aaaa="$(get_kv DDNS_AAAA)"
 container_active="$(get_kv IMMICH_CONTAINER_ACTIVE)"
 immich_srv_active="$(get_kv IMMICH_SERVER_ACTIVE)"
 immich_nginx_active="$(get_kv IMMICH_NGINX_ACTIVE)"
-host_v4_code="$(get_kv HOST_V4_CODE)"
-host_v6_code="$(get_kv HOST_V6_CODE)"
+host_v4_ping="$(get_kv HOST_V4_PING)"
+host_v6_ping="$(get_kv HOST_V6_PING)"
 host_v6_redir="$(get_kv HOST_V6_REDIR)"
-container_est="$(get_kv CONTAINER_ESTABLISHED)"
+container_open="$(get_kv CONTAINER_OPEN)"
 
 printf '  current-system: %s\n' "$gen"
 printf '  wan IPv4=%s IPv6=%s\n' "$wan_v4" "$wan_v6"
@@ -218,29 +268,42 @@ check_eq "$unbound_active" "active" "themis unbound is active" "themis unbound i
 check_eq "$container_active" "active" "container@immich is active" "container@immich is $container_active"
 check_eq "$immich_srv_active" "active" "immich-server inside container is active" "immich-server inside container is $immich_srv_active"
 
-check_eq "$host_v4_code" "200" "Host nginx serves verified TLS over WAN IPv4 ($wan_v4 -> HTTP $host_v4_code)" "Host nginx WAN IPv4 check returned HTTP $host_v4_code"
-check_eq "$host_v6_code" "200" "Host nginx serves verified TLS over WAN IPv6 ($wan_v6 -> HTTP $host_v6_code)" "Host nginx WAN IPv6 check returned HTTP $host_v6_code"
-check_eq "$host_v6_redir" "301" "Host nginx HTTP->HTTPS redirect works over WAN IPv6 (HTTP $host_v6_redir)" "Host nginx WAN IPv6 HTTP redirect returned HTTP $host_v6_redir"
-
-if [[ "$ddns_active" == "active" && "${ddns_auth_errs:-0}" == "0" ]]; then
-  pass "themis cloudflare-ddns is active with no recent auth errors"
-elif [[ "$STAGE" == "pre-cutover" ]]; then
-  warn "themis cloudflare-ddns has ${ddns_auth_errs} 'Invalid access token' errors in the last 15m (blocker before Stage 2 apex-CNAME reliance)"
+host="immich.ksio2124.com"
+ping_path="/api/server/ping"
+check_address "$apex_a" "$wan_v4" "Public apex A"
+check_address "$apex_aaaa" "$wan_v6" "Public apex AAAA"
+if [[ "$STAGE" == "pre-cutover" ]]; then
+  check_address "$immich_a" "$wan_v4" "Public Immich A"
 else
-  fail "themis cloudflare-ddns has ${ddns_auth_errs} 'Invalid access token' errors in the last 15m"
+  check_address "$(json_answers "$immich_a_json" 1 ksio2124.com)" "$wan_v4" "Public Immich CNAME target A"
+  check_address "$(json_answers "$immich_aaaa_json" 28 ksio2124.com)" "$wan_v6" "Public Immich CNAME target AAAA"
+  warn "Host-local probes do not establish off-LAN reachability. Complete the external client and host log checks in the runbook."
+fi
+
+check_eq "$host_v4_ping" "pong" "Host-local IPv4 TLS probe returned Immich pong" "Host-local IPv4 TLS/Immich probe failed"
+check_eq "$host_v6_ping" "pong" "Host-local IPv6 TLS probe returned Immich pong" "Host-local IPv6 TLS/Immich probe failed"
+check_eq "$host_v6_redir" "301 https://$host$ping_path" \
+  "Host-local IPv6 redirects to the Immich HTTPS URL" "Unexpected host-local IPv6 redirect: $host_v6_redir"
+check_eq "$immich_nginx_active" "active" "Container nginx fallback is active" "Container nginx fallback is $immich_nginx_active"
+
+if [[ "$ddns_active" == "active" && "$ddns_errors" == "0" &&
+      "$ddns_a" =~ ^[1-9][0-9]*$ && "$ddns_aaaa" =~ ^[1-9][0-9]*$ ]]; then
+  pass "Current DDNS daemon logged uncached checks for apex A and AAAA without errors in the last 30 minutes"
+else
+  fail "DDNS readiness unproven (state=$ddns_active, errors=$ddns_errors, uncached apex A=$ddns_a, AAAA=$ddns_aaaa in the last 30 minutes)"
 fi
 
 if [[ "$STAGE" == "stage3-drain" ]]; then
-  if [[ "${container_est:-1}" == "0" ]]; then
-    pass "Container nginx has 0 established 80/443 connections"
-  else
-    fail "Container nginx still has ${container_est} established 80/443 connections"
-  fi
+  check_eq "$container_open" "0" "Container 80/443 socket snapshot is clear" "Container has $container_open open 80/443 sockets"
+  warn "A socket snapshot does not prove drain. Complete the TTL and continuous traffic review in the runbook."
 else
-  printf '  container nginx=%s (established 80/443 sockets=%s)\n' "$immich_nginx_active" "$container_est"
+  printf '  container open 80/443 sockets=%s\n' "$container_open"
 fi
 
 printf '\nSummary: %d passed, %d warnings, %d failed\n' "$pass_count" "$warn_count" "$fail_count"
 if (( fail_count > 0 )); then
   exit 1
+fi
+if [[ "$STAGE" != "pre-cutover" ]]; then
+  exit 3
 fi
