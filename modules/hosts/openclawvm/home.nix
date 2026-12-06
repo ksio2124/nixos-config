@@ -97,6 +97,21 @@
           homeDirectory = "/home/vm";
           stateVersion = "26.05";
           packages = with pkgs; [codex];
+          # The Gateway's Codex ACP wrapper sets CODEX_HOME to this directory.
+          file.".openclaw/acpx/codex-home/AGENTS.md".text = ''
+            # ACP working style
+
+            Keep replies concise and readable. Lead with the result. Preserve exact
+            errors, paths, versions, test outcomes, and caveats when they matter.
+            Use full detail when requested or needed for diagnostics or recovery.
+
+            Prefer RTK for routine read-only inspection when it is on PATH, such
+            as `rtk git status --short`, `rtk git diff --stat`, or `rtk rg`.
+            Run the original command directly if RTK is unavailable, output is
+            incomplete, or exact output, ordering, stderr, or exit status matters.
+            Use native commands for validation, builds, logs, and machine-readable
+            output. Preserve full failure diagnostics.
+          '';
           activation.openclawGatewayToken = lib.hm.dag.entryBetween ["reloadSystemd"] ["writeBoundary"] ''
             run mkdir -p "$HOME/.config/openclaw"
             if [ ! -s "$HOME/.config/openclaw/gateway-token" ]; then
