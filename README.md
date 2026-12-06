@@ -122,6 +122,31 @@ OPENCLAW_GATEWAY_TOKEN="$(cat ~/.config/openclaw/gateway-token)" openclaw health
 OpenRouter serves the model remotely and may charge for requests; Codex runs in
 the guest. Ask OpenClaw to use the installed Codex CLI for a coding task.
 
+#### ACP token efficiency
+
+Home Manager installs concise reply and RTK guidance at
+`~/.openclaw/acpx/codex-home/AGENTS.md`. The deployed OpenClaw Codex ACP wrapper
+sets `CODEX_HOME` to that directory before launching the adapter. Offline
+`debug prompt-input` showed both isolated-home and workspace instructions in
+Codex CLI 0.172.0 and in Codex 0.169.0 bundled with adapter 2.2.2. Codex can prefer
+`AGENTS.override.md` in the same directory when present. Start a fresh ACP
+session to check the policy after deployment. [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+The Gateway already provides RTK on its runtime PATH. Codex can opt into compact
+output for supported inspection commands and run the native command directly
+for complete diagnostics, exact exit status, or machine-readable output. The
+Gateway's RTK rewrite and Caveman plugins operate at the OpenClaw layer. The
+ACP policy uses Codex's own instruction discovery and requires no OpenClaw skill
+injection or ACP stream filtering.
+
+Antigravity CLI 1.5.21 responded to ACP `initialize`. A disposable uncredentialed
+home reached an authentication requirement on `session/new` before either
+candidate rule file was opened. Google documents CLI discovery of
+`~/.gemini/config/AGENTS.md` and workspace `AGENTS.md` during prompt expansion.
+Rule discovery in an authenticated Antigravity ACP turn remains unverified, so
+this configuration installs the policy only for Codex ACP. Other ACP harnesses
+have no managed efficiency instructions here. [Antigravity CLI rules](https://antigravity.google/docs/rules/)
+
 The gateway listens on guest loopback port 18789. From themis, use an SSH tunnel
 for the dashboard:
 
