@@ -1,0 +1,129 @@
+{self, ...}: {
+  perSystem = {pkgs, ...}: let
+    inherit (pkgs) lib;
+    themisCfg = self.nixosConfigurations.themis.config;
+    immichContainer = themisCfg.containers.immich;
+    immichCfg = immichContainer.config;
+
+    ddns = themisCfg.services.cloudflare-ddns;
+    hostNginx = themisCfg.services.nginx;
+    immichVhost = hostNginx.virtualHosts."immich.ksio2124.com";
+    proxyCert = themisCfg.security.acme.certs."ipv4-container-proxies";
+    unboundServer = themisCfg.services.unbound.settings.server;
+    wanPorts = themisCfg.networking.firewall.interfaces.wan.allowedTCPPorts;
+    br0Ports = themisCfg.networking.firewall.interfaces.br0.allowedTCPPorts;
+
+    proxyCertDomains = [proxyCert.domain] ++ proxyCert.extraDomainNames;
+
+    invariants = [
+      {
+        assertion = hostNginx.enable;
+        message = "themis host nginx must be enabled for immich single-ingress";
+      }
+      {
+        assertion = immichVhost.forceSSL == true;
+        message = "themis nginx virtualHost immich.ksio2124.com must enforce HTTPS (forceSSL = true)";
+      }
+      {
+        assertion = immichVhost.useACMEHost == "ipv4-container-proxies";
+        message = "themis nginx virtualHost immich.ksio2124.com must useACMEHost = ipv4-container-proxies";
+      }
+      {
+        assertion = immichVhost.locations."/".proxyPass == "http://[fdcf:4b47:cf30::13]:2283";
+        message = "themis nginx virtualHost immich.ksio2124.com must proxy directly to immich-server on [fdcf:4b47:cf30::13]:2283";
+      }
+      {
+        assertion = immichVhost.locations."/".proxyWebsockets == true;
+        message = "themis nginx virtualHost immich.ksio2124.com must enable proxyWebsockets";
+      }
+      {
+        assertion = immichVhost.locations."/".recommendedProxySettings == true;
+        message = "themis nginx virtualHost immich.ksio2124.com must enable recommendedProxySettings";
+      }
+      {
+        assertion = proxyCert.dnsProvider == "cloudflare" && proxyCert.dnsResolver == "1.1.1.1:53";
+        message = "ACME cert ipv4-container-proxies must use cloudflare DNS-01 with dnsResolver = 1.1.1.1:53 to avoid unbound split-horizon negative caching";
+      }
+      {
+        assertion = builtins.elem "immich.ksio2124.com" proxyCertDomains;
+        message = "ACME cert ipv4-container-proxies must cover immich.ksio2124.com";
+      }
+      {
+        assertion = builtins.elem 80 wanPorts && builtins.elem 443 wanPorts;
+        message = "themis wan firewall must allow TCP 80 and 443 for dual-stack single-ingress";
+      }
+      {
+        assertion = builtins.elem 80 br0Ports && builtins.elem 443 br0Ports;
+        message = "themis br0 firewall must allow TCP 80 and 443 for LAN split-horizon access";
+      }
+      {
+        assertion = themisCfg.services.unbound.enable;
+        message = "themis unbound must be enabled for split-horizon DNS";
+      }
+      {
+        assertion = builtins.elem ''"immich.ksio2124.com." transparent'' unboundServer.local-zone;
+        message = "unbound local-zone must keep immich.ksio2124.com. transparent so _acme-challenge TXT queries forward";
+      }
+      {
+        assertion =
+          builtins.elem ''"immich.ksio2124.com. IN A 192.168.1.1"'' unboundServer.local-data
+          && builtins.elem ''"immich.ksio2124.com. IN AAAA fdcf:4b47:cf30::1"'' unboundServer.local-data
+          && builtins.elem ''"immich.home. IN AAAA fdcf:4b47:cf30::13"'' unboundServer.local-data;
+        message = "unbound local-data must keep immich.ksio2124.com split-horizon A/AAAA to host and immich.home to container";
+      }
+      {
+        assertion = ddns.enable && builtins.elem "ksio2124.com" ddns.domains;
+        message = "themis cloudflare-ddns must maintain apex ksio2124.com A/AAAA updater";
+      }
+      {
+        assertion =
+          !(builtins.elem "immich.ksio2124.com" ddns.domains)
+          && !(builtins.elem "immich.ksio2124.com" ddns.ip6Domains);
+        message = "themis cloudflare-ddns must not manage immich.ksio2124.com AAAA directly";
+      }
+      {
+        assertion = immichContainer.localAddress6 == "fdcf:4b47:cf30::13/64";
+        message = "containers.immich must retain ULA address fdcf:4b47:cf30::13/64";
+      }
+      {
+        assertion =
+          immichCfg.services.immich.enable
+          && immichCfg.services.immich.host == "::"
+          && immichCfg.services.immich.openFirewall;
+        message = "containers.immich must run immich-server on :: with openFirewall = true";
+      }
+      {
+        assertion = !(immichCfg.services.cloudflare-ddns.enable or false);
+        message = "containers.immich must keep container cloudflare-ddns disabled";
+      }
+      # Pre-cutover Stage 1/2-readiness ordering guard:
+      # While public DNS still has immich A/AAAA records and container nginx
+      # IPv6 fallback is retained, host ip4Domains must retain immich.ksio2124.com.
+      # When Stage 2 cuts Cloudflare DNS to CNAME -> ksio2124.com and removes
+      # immich.ksio2124.com from ip4Domains, update this Stage 2 invariant.
+      {
+        assertion =
+          builtins.elem "immich.ksio2124.com" ddns.ip4Domains
+          && immichCfg.services.nginx.enable
+          && builtins.elem 80 immichCfg.networking.firewall.allowedTCPPorts
+          && builtins.elem 443 immichCfg.networking.firewall.allowedTCPPorts;
+        message = "pre-cutover stage must keep immich.ksio2124.com in host ip4Domains and retain container nginx/80+443 fallback until DNS cutover and drain";
+      }
+    ];
+
+    failures = map (item: item.message) (builtins.filter (item: !item.assertion) invariants);
+    checked = assert lib.assertMsg (failures == []) (lib.concatStringsSep "\n" failures); true;
+  in {
+    checks.immich-single-ingress = pkgs.runCommand "check-immich-single-ingress" {} ''
+      ${
+        if checked
+        then "true"
+        else "false"
+      }
+      mkdir -p "$out"
+      cat > "$out/result.txt" <<'EOF'
+      immich-single-ingress pre-cutover invariants passed (${toString (builtins.length invariants)} checks)
+      EOF
+    '';
+  };
+}
