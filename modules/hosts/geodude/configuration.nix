@@ -14,12 +14,21 @@
   }: {
     imports = [self.nixosModules.nix];
 
-    boot.loader.grub.enable = false;
-    boot.loader.generic-extlinux-compatible.enable = true;
-    boot.kernelParams = [
-      "console=tty1"
-      "console=ttyS2,1500000n8"
-    ];
+    boot = {
+      loader.grub.enable = false;
+      loader.generic-extlinux-compatible.enable = true;
+      kernelParams = [
+        "console=tty1"
+        "console=ttyS2,1500000n8"
+      ];
+      kernel.sysctl = {
+        "vm.page-cluster" = 0;
+        # The SD card writes about 15 MiB/s. Bound dirty data rather than
+        # allowing the default 20% of RAM to accumulate before writeback.
+        "vm.dirty_background_bytes" = 16 * 1024 * 1024;
+        "vm.dirty_bytes" = 64 * 1024 * 1024;
+      };
+    };
     # U-Boot is provisioned separately with ubootRock64v2. Its saved environment
     # must retain ramdisk_addr_r=0x10000000 and fdt_addr_r=0x20000000.
 
@@ -80,13 +89,6 @@
       enable = true;
       algorithm = "lz4";
       memoryPercent = 50;
-    };
-    boot.kernel.sysctl = {
-      "vm.page-cluster" = 0;
-      # The SD card writes about 15 MiB/s. Bound dirty data rather than
-      # allowing the default 20% of RAM to accumulate before writeback.
-      "vm.dirty_background_bytes" = 16 * 1024 * 1024;
-      "vm.dirty_bytes" = 64 * 1024 * 1024;
     };
 
     # Mainline RK3328 decoders use V4L2 Request, not FFmpeg's stateful M2M
