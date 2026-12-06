@@ -23,6 +23,9 @@
 
     proxyCertDomains = [proxyCert.domain] ++ proxyCert.extraDomainNames;
 
+    excludesImmich = domains:
+      builtins.all (name: !(builtins.elem "immich.ksio2124.com" domains.${name})) ["domains" "ip4Domains" "ip6Domains"];
+
     invariants = [
       {
         assertion = hostNginx.enable;
@@ -91,10 +94,14 @@
         message = "themis cloudflare-ddns must maintain apex ksio2124.com A/AAAA updater";
       }
       {
+        assertion = excludesImmich ddns;
+        message = "themis cloudflare-ddns must not manage immich.ksio2124.com in any domain list";
+      }
+      {
         assertion =
-          !(builtins.elem "immich.ksio2124.com" ddns.domains)
-          && !(builtins.elem "immich.ksio2124.com" ddns.ip6Domains);
-        message = "themis cloudflare-ddns must not manage immich.ksio2124.com AAAA directly";
+          builtins.all (name:
+            !(excludesImmich (ddns // {${name} = ddns.${name} ++ ["immich.ksio2124.com"];}))) ["domains" "ip4Domains" "ip6Domains"];
+        message = "Stage 2 DDNS invariant must reject Immich in each domain list";
       }
       {
         assertion = immichContainer.localAddress6 == "fdcf:4b47:cf30::13/64";
@@ -112,13 +119,6 @@
         assertion = !(immichCfg.services.cloudflare-ddns.enable or false);
         message = "containers.immich must keep container cloudflare-ddns disabled";
       }
-      # This check covers the committed Stage 1 configuration. Stage 2
-      # must remove the updater from the running generation before publishing
-      # the CNAME, then retain the container fallback through the drain.
-      {
-        assertion = builtins.elem "immich.ksio2124.com" ddns.ip4Domains;
-        message = "Stage 1 must keep immich.ksio2124.com in host ip4Domains";
-      }
       {
         assertion =
           immichCfg.services.nginx.enable
@@ -127,7 +127,7 @@
           && fallbackVhost.locations."/".proxyPass == "http://[::1]:2283"
           && builtins.elem 80 immichCfg.networking.firewall.allowedTCPPorts
           && builtins.elem 443 immichCfg.networking.firewall.allowedTCPPorts;
-        message = "Stage 1 must retain container HTTPS, ACME, and ports 80/443 for IPv6 fallback";
+        message = "Stage 2 must retain container HTTPS, ACME, and ports 80/443 for IPv6 fallback";
       }
     ];
 
@@ -138,7 +138,7 @@
       pkgs.runCommand "check-immich-single-ingress" {} ''
         mkdir -p "$out"
         cat > "$out/result.txt" <<'EOF'
-        immich-single-ingress pre-cutover invariants passed (${toString (builtins.length invariants)} checks)
+        immich-single-ingress Stage 2 invariants passed (${toString (builtins.length invariants)} checks)
         EOF
       '';
   };

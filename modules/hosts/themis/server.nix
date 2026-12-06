@@ -28,9 +28,6 @@
         # ULA IPv6 address (see virtualHosts."nextcloud.ksio2124.com"
         # below). IPv6 clients keep going straight to the container.
         "nextcloud.ksio2124.com"
-        # Keep Immich's A updater during Stage 1; remove only in the coordinated
-        # Stage 2 CNAME-to-apex cutover.
-        "immich.ksio2124.com"
         "onlyoffice.ksio2124.com"
         "anki-sync-server.ksio2124.com"
         # Same for mosquitto (mqtt.ksio2124.com) - see streamConfig below.
