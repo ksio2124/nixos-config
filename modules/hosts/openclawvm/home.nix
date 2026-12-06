@@ -231,6 +231,42 @@
                   verbose = false;
                 };
               };
+              entries."acpx" = {
+                enabled = true;
+                config = {
+                  timeoutSeconds = 120;
+                  agents.antigravity = {
+                    command = "agy";
+                    args = ["acp" "--stdio"];
+                  };
+                };
+              };
+            };
+            acp = {
+              enabled = true;
+              backend = "acpx";
+              defaultAgent = "antigravity";
+              allowedAgents = [
+                "claude"
+                "codex"
+                "copilot"
+                "cursor"
+                "droid"
+                "gemini"
+                "grok-build"
+                "iflow"
+                "kilocode"
+                "kimi"
+                "kiro"
+                "openclaw"
+                "opencode"
+                "pool"
+                "qwen"
+                "antigravity"
+              ];
+              stream = {
+                deliveryMode = "live";
+              };
             };
             update.checkOnStart = false;
             agents.defaults.compaction = {
