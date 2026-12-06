@@ -6,10 +6,13 @@
     ...
   }: {
     sops.secrets."cloudflare-ddns/credentials" = {};
-    sops.secrets."cloudflare-ddns/host-credentials".sopsFile = ./secrets/cloudflare-ddns-host.yaml;
+    sops.secrets."cloudflare/api_token" = {};
+    sops.templates."cloudflare-ddns-host.env".content = ''
+      CLOUDFLARE_API_TOKEN=${config.sops.placeholder."cloudflare/api_token"}
+    '';
     services.cloudflare-ddns = {
       enable = true;
-      credentialsFile = config.sops.secrets."cloudflare-ddns/host-credentials".path;
+      credentialsFile = config.sops.templates."cloudflare-ddns-host.env".path;
       domains = [
         "wordpress.ksio2124.com"
         "ksio2124.com"
