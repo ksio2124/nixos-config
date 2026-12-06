@@ -23,6 +23,30 @@
     networking.networkmanager.enable = true;
     services.openssh.enable = true;
 
+    # Offload builds from geodude to themis over the LAN (geodude is not on
+    # Tailscale). themis br0 = 192.168.1.1/24; SSH port 22 is allowed on br0.
+    # Authorize geodude's root key on themis and pin themis's verified host key
+    # in root's known_hosts on geodude before activating this configuration.
+    nix = {
+      distributedBuilds = true;
+      settings = {
+        builders = ["@/etc/nix/machines"];
+        max-jobs = 0;
+      };
+      buildMachines = [
+        {
+          hostName = "192.168.1.1";
+          sshUser = "root";
+          sshKey = "/root/.ssh/id_ed25519";
+          systems = ["aarch64-linux" "x86_64-linux"];
+          maxJobs = 8;
+          speedFactor = 2;
+          supportedFeatures = ["nixos-test" "benchmark" "big-parallel"];
+          mandatoryFeatures = [];
+        }
+      ];
+    };
+
     # Preserve the SD image's existing login during the migration to jack.
     # Existing password hashes are retained; set jack's password before logout.
     users.users.nixos = {
