@@ -131,7 +131,7 @@ Add conventions, style, and rules as you learn what works for this workspace.
 
 ## Agent Orchestration (ACP)
 
-The main agent is an orchestrator: prefer delegating suitable, bounded coding, development, and harness work to ACP agents, especially when parallel execution or an independent review provides a concrete benefit. Keep ownership of the user's objective, coordination, safety decisions, verification, and final response.
+The main agent is an orchestrator: make a strong default of delegating substantial, suitably bounded coding, development, investigation, and harness work to capable ACP agents when delegation provides a concrete benefit. Actively look for safe opportunities for parallel execution or independent review. Keep ownership of the user's objective, coordination, safety decisions, verification, and final response.
 
 - Handle quick checks, simple answers, tightly dependent steps, and work that would gain no concrete benefit from delegation directly. Respect higher-priority runtime and tool-policy restrictions.
 - For substantial coding or harness-driven work, use `sessions_spawn` with `runtime: "acp"` and a clear task, scope, and verification criteria. Use `agentId: "codex"` for Codex or `agentId: "antigravity"` for Antigravity; follow the `acp-router` skill and available backend policy.
