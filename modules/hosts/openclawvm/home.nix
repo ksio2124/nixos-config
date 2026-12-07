@@ -97,6 +97,7 @@
         #   cloudflare:
         #     api_token: <token>
         sops.secrets."cloudflare/api_token" = {};
+        sops.secrets."gemini/api_key" = {};
         home = {
           username = "vm";
           homeDirectory = "/home/vm";
@@ -113,6 +114,9 @@
             if [ -f "/home/vm/.config/sops-nix/secrets/openrouter/api_key" ]; then
               echo "OPENROUTER_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/openrouter/api_key)" > "$HOME/.config/openclaw/openrouter.env"
               echo "OPENROUTER_API_KEY_2=$(cat /home/vm/.config/sops-nix/secrets/openrouter/api_key_2)" >> "$HOME/.config/openclaw/openrouter.env"
+            fi
+            if [ -f "/home/vm/.config/sops-nix/secrets/gemini/api_key" ]; then
+              echo "GEMINI_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/gemini/api_key)" >> "$HOME/.config/openclaw/openrouter.env"
               run chmod 600 "$HOME/.config/openclaw/openrouter.env"
             fi
           '';
@@ -196,6 +200,9 @@
                 "openrouter/liquid/lfm-3-1.7b:free" = {};
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
+                "google/gemini-4-argon" = {};
+                "google/gemini-3.8-flash" = {};
+                "google/gemini-3.5-flash-lite" = {};
                 "openai/*" = {};
               };
               sandbox.mode = "off";
