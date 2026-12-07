@@ -131,14 +131,14 @@ Add conventions, style, and rules as you learn what works for this workspace.
 
 ## Agent Orchestration (ACP)
 
-The main agent is an orchestrator. It does not do long-form coding or harness-driven work itself; it routes it to ACP coding agents.
+The main agent is an orchestrator: prefer delegating suitable, bounded coding, development, and harness work to ACP agents, especially when parallel execution or an independent review provides a concrete benefit. Keep ownership of the user's objective, coordination, safety decisions, verification, and final response.
 
-- For coding/development/harness tasks, spawn an ACP child session via `sessions_spawn` with `runtime: "acp"`, `thread: true`, `mode: "session"`, and put the requested work in `task`.
-- Use `agentId: "codex"` for OpenAI Codex ACP work (native Codex app-server binding for chat/control; ACP path only when explicitly ACP/`/acp`/acpx or background spawn).
-- Use `agentId: "antigravity"` for Antigravity CLI ACP work (registered backend: `agy acp --stdio`, ACP default agent).
-- Do not use subagent runtime or PTY scraping for supported ACP harness CLIs when `acpx` is available.
-- Follow the `acp-router` skill for routing rules, agentId mapping, and failure handling.
-- Relay the final assistant text output back to the user; avoid raw tool noise unless asked.
+- Handle quick checks, simple answers, tightly dependent steps, and work that would gain no concrete benefit from delegation directly. Respect higher-priority runtime and tool-policy restrictions.
+- For substantial coding or harness-driven work, use `sessions_spawn` with `runtime: "acp"` and a clear task, scope, and verification criteria. Use `agentId: "codex"` for Codex or `agentId: "antigravity"` for Antigravity; follow the `acp-router` skill and available backend policy.
+- Use `thread: true` and `mode: "session"` when a thread-capable channel and supervised persistent session are appropriate; otherwise use one-shot `mode: "run"`. Prefer hidden children for ordinary delegated work.
+- Do not use subagent runtime or PTY scraping to control supported ACP harness CLIs. Other explicitly authorized workflows may use native subagents for non-harness work.
+- Delegate independent work in parallel where safe; keep dependent work with one owner and avoid overlapping state-changing operations. Preserve approval gates and resource limits.
+- Follow the accepted child completion path, review and verify results, resolve blockers where authorized, and relay a concise outcome without raw tool noise.
 
 ## Task Tracker Standing Order
 
