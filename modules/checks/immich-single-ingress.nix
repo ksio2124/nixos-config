@@ -114,11 +114,6 @@
       }
       # This check covers the committed Stage 1 configuration. Stage 2
       # must remove the updater from the running generation before publishing
-      # the CNAME, then retain the container fallback through the drain.
-      {
-        assertion = builtins.elem "immich.ksio2124.com" ddns.ip4Domains;
-        message = "Stage 1 must keep immich.ksio2124.com in host ip4Domains";
-      }
       {
         assertion =
           immichCfg.services.nginx.enable

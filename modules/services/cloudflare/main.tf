@@ -51,14 +51,6 @@ resource "cloudflare_record" "headscale_a" {
   proxied = false
 }
 
-resource "cloudflare_record" "immich_a" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "immich"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
-  proxied = false
-}
 
 resource "cloudflare_record" "mail_a" {
   zone_id = data.cloudflare_zone.ksio2124.id
@@ -162,14 +154,6 @@ resource "cloudflare_record" "headscale_aaaa" {
   proxied = false
 }
 
-resource "cloudflare_record" "immich_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "immich"
-  type    = "AAAA"
-  content = "2001:5a8:4a4d:5b02:44f8:fdff:fee7:e5e"
-  ttl     = 1
-  proxied = false
-}
 
 resource "cloudflare_record" "apex_aaaa" {
   zone_id = data.cloudflare_zone.ksio2124.id
