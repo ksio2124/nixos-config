@@ -70,12 +70,12 @@ resource "cloudflare_record" "mqtt_a" {
   proxied = false
 }
 
-resource "cloudflare_record" "nextcloud_a" {
+resource "cloudflare_record" "nextcloud_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "nextcloud"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
   proxied = false
 }
 
@@ -187,15 +187,6 @@ resource "cloudflare_record" "mqtt_aaaa" {
   name    = "mqtt"
   type    = "AAAA"
   content = "2001:5a8:4a4d:5b02:54e7:3d2:7723:ccac"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "nextcloud_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "nextcloud"
-  type    = "AAAA"
-  content = "2001:5a8:4a4d:5b02:5386:d98a:cd40:3b0"
   ttl     = 1
   proxied = false
 }
