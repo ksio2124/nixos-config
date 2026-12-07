@@ -307,7 +307,10 @@
             NoNewPrivileges = false;
             ExecStartPre = [setupGatewayTls];
             EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
-            Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
+            Environment = [
+              "PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"
+              "OPENCLAW_CONFIG_REVISION=gemini-provider-2026-12-07"
+            ];
           };
         };
       };
