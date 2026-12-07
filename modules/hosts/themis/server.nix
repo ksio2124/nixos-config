@@ -127,19 +127,18 @@
           recommendedProxySettings = true;
         };
       };
-      # IPv4 entry point for nextcloud (its container is IPv6-only).
-      # The container already terminates its own TLS/ACME for this same
-      # hostname over IPv6 - this vhost is a separate cert/entry point
-      # that just relays IPv4 traffic in over the ULA address.
+      # Host terminates TLS for nextcloud and proxies HTTP to container
+      # nginx (which no longer does TLS/ACME). Container listens on
+      # port 80 only. Both IPv4 and IPv6 external traffic goes through
+      # themis (public AAAA now points at themis).
       virtualHosts."nextcloud.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "nextcloud.ksio2124.com";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::11]";
+          proxyPass = "http://[fdcf:4b47:cf30::11]:80";
           proxyWebsockets = true;
           recommendedProxySettings = true;
           extraConfig = ''
-            proxy_ssl_server_name on;
             client_max_body_size 200G;
             proxy_read_timeout   600s;
             proxy_send_timeout   600s;

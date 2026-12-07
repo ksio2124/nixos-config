@@ -291,7 +291,7 @@
             # themis via its own WAN address, which fails with "No route
             # to host" (no hairpin NAT/routing back in over wan). Serve
             # the internal address directly instead, same as mail above.
-            ''"nextcloud.ksio2124.com. IN AAAA fdcf:4b47:cf30::11"''
+            ''"nextcloud.ksio2124.com. IN AAAA fdcf:4b47:cf30::1"''
             # A-only local-data above (mail) works because that name has
             # no AAAA at all, but adding *only* an AAAA override here made
             # unbound answer authoritatively (NODATA) for A queries too,

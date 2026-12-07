@@ -47,16 +47,9 @@
           RestartSec = "5s";
         };
 
-        services.nginx.virtualHosts."nextcloud.ksio2124.com" = {
-          forceSSL = true;
-          enableACME = true;
-        };
-        security.acme = {
-          acceptTerms = true;
-          certs = {
-            "nextcloud.ksio2124.com".email = "ksio2124@protonmail.ch";
-          };
-        };
+# Removed container nginx vhost. External TLS terminates at themis host; 
+# container nginx now only serves HTTP on port 80 for the Nextcloud webroot.
+# Removed container ACME. TLS handled by themis host.
         services.nextcloud = {
           enable = true;
           maxUploadSize = "200G";
@@ -107,7 +100,8 @@
         # Prevent the host from overwriting resolv.conf with its own potentially invalid one
         networking.useHostResolvConf = false;
 
-        networking.firewall.allowedTCPPorts = [80 443];
+        # Container nginx removed; themis host nginx terminates TLS.
+        networking.firewall.allowedTCPPorts = [80];
         system.stateVersion = "26.05"; # Required for running NixOS containers
       };
     };
