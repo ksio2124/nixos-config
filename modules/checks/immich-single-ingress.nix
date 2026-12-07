@@ -8,7 +8,6 @@
     ddns = themisCfg.services.cloudflare-ddns;
     hostNginx = themisCfg.services.nginx;
     immichVhost = hostNginx.virtualHosts."immich.ksio2124.com";
-    fallbackVhost = immichCfg.services.nginx.virtualHosts."immich.ksio2124.com";
     proxyCert = themisCfg.security.acme.certs."ipv4-container-proxies";
     unboundServer = themisCfg.services.unbound.settings.server;
     wanPorts = themisCfg.networking.firewall.interfaces.wan.allowedTCPPorts;
@@ -112,17 +111,14 @@
         assertion = !(immichCfg.services.cloudflare-ddns.enable or false);
         message = "containers.immich must keep container cloudflare-ddns disabled";
       }
-      # This check covers the committed Stage 1 configuration. Stage 2
-      # must remove the updater from the running generation before publishing
+      # Stage 3: container nginx removed after cutover; fallback path no longer needed
       {
-        assertion =
-          immichCfg.services.nginx.enable
-          && fallbackVhost.forceSSL
-          && fallbackVhost.enableACME
-          && fallbackVhost.locations."/".proxyPass == "http://[::1]:2283"
-          && builtins.elem 80 immichCfg.networking.firewall.allowedTCPPorts
-          && builtins.elem 443 immichCfg.networking.firewall.allowedTCPPorts;
-        message = "Stage 1 must retain container HTTPS, ACME, and ports 80/443 for IPv6 fallback";
+        assertion = !(immichCfg.services.nginx.enable);
+        message = "Stage 3: container nginx must be disabled";
+      }
+      {
+        assertion = builtins.all (p: p != 80 && p != 443) immichCfg.networking.firewall.allowedTCPPorts;
+        message = "Stage 3: ports 80/443 must not be in firewall (nginx removed)";
       }
     ];
 
