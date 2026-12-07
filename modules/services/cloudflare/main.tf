@@ -163,6 +163,15 @@ resource "cloudflare_record" "immich_cname" {
   proxied = false
 }
 
+resource "cloudflare_record" "forgejo_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "forgejo"
+  type    = "CNAME"
+  content = var.zone_name
+  ttl     = 1
+  proxied = false
+}
+
 
 resource "cloudflare_record" "apex_aaaa" {
   zone_id = data.cloudflare_zone.ksio2124.id

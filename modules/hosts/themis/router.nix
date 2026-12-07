@@ -279,6 +279,7 @@
             ''"mqtt.ksio2124.com." transparent''
             ''"headscale.ksio2124.com." transparent''
             ''"immich.ksio2124.com." transparent''
+            ''"forgejo.ksio2124.com." transparent''
           ];
           local-data = [
             ''"postgresql.home. IN AAAA fdcf:4b47:cf30::10"''
@@ -315,6 +316,8 @@
             # nginx directly instead of hairpinning over WAN.
             ''"immich.ksio2124.com. IN A 192.168.1.1"''
             ''"immich.ksio2124.com. IN AAAA fdcf:4b47:cf30::1"''
+            ''"forgejo.ksio2124.com. IN A 192.168.1.1"''
+            ''"forgejo.ksio2124.com. IN AAAA fdcf:4b47:cf30::1"''
           ];
           # Required for DoT upstreams
           tls-cert-bundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
