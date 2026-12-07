@@ -75,25 +75,10 @@
         };
         # hardware.intel-gpu-tools.enable = true;
         networking.nameservers = ["fdcf:4b47:cf30::1"];
-        # Stage 1 single-ingress pilot: retain container nginx/ACME/80+443
-        # until public AAAA is cut over to themis and active IPv6 connections
-        # drain; remove them in Stage 3 post-cutover cleanup.
-        services.nginx.enable = true;
-        services.nginx.virtualHosts."immich.ksio2124.com" = {
-          forceSSL = true;
-          enableACME = true;
-          locations."/" = {
-            proxyPass = "http://[::1]:${toString config.services.immich.port}";
-            proxyWebsockets = true;
-            recommendedProxySettings = true;
-            extraConfig = ''
-              client_max_body_size 50000M;
-              proxy_read_timeout   600s;
-              proxy_send_timeout   600s;
-              send_timeout         600s;
-            '';
-          };
-        };
+        # Stage 3 post-cutover cleanup: container nginx removed. External access
+        # now flows through themis host nginx -> container ULA port 2283
+        # (immich-api directly). Container nginx is no longer needed.
+        services.nginx.enable = false;
 
         services.immich = {
           enable = true;
@@ -123,7 +108,7 @@
         # Prevent the host from overwriting resolv.conf with its own potentially invalid one
         networking.useHostResolvConf = false;
 
-        networking.firewall.allowedTCPPorts = [80 443];
+        # nginx removed; immich-api listens on 2283 (openFirewall = true)
         system.stateVersion = "26.05"; # Required for running NixOS containers
       };
     };
