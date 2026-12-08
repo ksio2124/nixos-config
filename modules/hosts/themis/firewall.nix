@@ -26,8 +26,9 @@
           allowedUDPPorts = [41641]; # tailscale
         };
         br0 = {
-          allowedTCPPorts = [22 53 80 443] ++ sunshineTCP;
-          allowedUDPPorts = [53 67 68 5353] ++ sunshineUDP;
+          # Preserve the LAN iperf3 ports from Themis's local 5595dec commit.
+          allowedTCPPorts = [22 53 80 443 5201] ++ sunshineTCP;
+          allowedUDPPorts = [53 67 68 5353 5201] ++ sunshineUDP;
         };
         tailscale0 = {
           allowedTCPPorts = [22] ++ sunshineTCP;

@@ -22,6 +22,7 @@
       #self.nixosModules.disko
       self.nixosModules.nextcloud
       self.nixosModules.immich
+      self.nixosModules.forgejo
       self.nixosModules.garage
       self.nixosModules.mosquitto
       self.nixosModules.headscale

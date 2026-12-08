@@ -82,6 +82,12 @@
       dnsResolver = "1.1.1.1:53";
       credentialFiles."CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets."garage/cloudflareDnsToken".path;
     };
+    security.acme.certs."forgejo.ksio2124.com" = {
+      group = "nginx";
+      dnsProvider = "cloudflare";
+      dnsResolver = "1.1.1.1:53";
+      credentialFiles."CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets."garage/cloudflareDnsToken".path;
+    };
     # Host nginx for ACME HTTP-01 challenge for mail subdomain
     services.nginx = {
       enable = true;
@@ -162,6 +168,18 @@
             proxy_read_timeout   600s;
             proxy_send_timeout   600s;
             send_timeout         600s;
+          '';
+        };
+      };
+      virtualHosts."forgejo.ksio2124.com" = {
+        forceSSL = true;
+        useACMEHost = "forgejo.ksio2124.com";
+        locations."/" = {
+          proxyPass = "http://[fdcf:4b47:cf30::1a]:3000";
+          recommendedProxySettings = true;
+          extraConfig = ''
+            proxy_bind fdcf:4b47:cf30::1;
+            client_max_body_size 1g;
           '';
         };
       };
