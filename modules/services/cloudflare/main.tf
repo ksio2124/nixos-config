@@ -96,6 +96,24 @@ resource "cloudflare_record" "s3_web_cname" {
   ttl     = 300
   proxied = false
 }
+resource "cloudflare_record" "s3_web_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "s3-web"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
+  proxied = false
+}
+
+# Wildcard CNAME for s3-web subdomains (e.g. bucket.s3-web.ksio2124.com)
+resource "cloudflare_record" "s3_web_wildcard_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "*"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
+  proxied = false
+}
 
 resource "cloudflare_record" "anki_sync_server_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
@@ -112,15 +130,6 @@ resource "cloudflare_record" "onlyoffice_cname" {
   type    = "CNAME"
   content = "ksio2124.com"
   ttl     = 300
-  proxied = false
-}
-
-resource "cloudflare_record" "wordpress_a" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "wordpress"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
   proxied = false
 }
 
@@ -145,16 +154,6 @@ resource "cloudflare_record" "immich_cname" {
   proxied = false
 }
 
-resource "cloudflare_record" "forgejo_cname" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "forgejo"
-  type    = "CNAME"
-  content = var.zone_name
-  ttl     = 1
-  proxied = false
-}
-
-
 resource "cloudflare_record" "apex_aaaa" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "@"
@@ -178,33 +177,6 @@ resource "cloudflare_record" "mqtt_aaaa" {
   name    = "mqtt"
   type    = "AAAA"
   content = "2001:5a8:4a4d:5b02:54e7:3d2:7723:ccac"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "rsync_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "rsync"
-  type    = "AAAA"
-  content = "2001:5a8:4a7c:ac02:9b8a:ea7d:9bb4:1642"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "testing_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "testing"
-  type    = "AAAA"
-  content = "2001:5a8:4a57:4b02:48a:4da9:fb54:901a"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "wordpress_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "wordpress"
-  type    = "AAAA"
-  content = "2001:5a8:657:31::16:cd74"
   ttl     = 1
   proxied = false
 }
