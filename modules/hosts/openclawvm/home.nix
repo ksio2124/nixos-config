@@ -117,6 +117,9 @@
             fi
             if [ -f "/home/vm/.config/sops-nix/secrets/gemini/api_key" ]; then
               echo "GEMINI_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/gemini/api_key)" >> "$HOME/.config/openclaw/openrouter.env"
+            fi
+            if [ -f "/home/vm/.config/sops-nix/secrets/groq/api_key" ]; then
+              echo "GROQ_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/groq/api_key)" >> "$HOME/.config/openclaw/openrouter.env"
               run chmod 600 "$HOME/.config/openclaw/openrouter.env"
             fi
           '';
@@ -201,6 +204,7 @@
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
                 "google/*" = {};
+                "groq/*" = {};
                 "openai/*" = {};
               };
               sandbox.mode = "off";
