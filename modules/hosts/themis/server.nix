@@ -82,6 +82,12 @@
       dnsResolver = "1.1.1.1:53";
       credentialFiles."CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets."garage/cloudflareDnsToken".path;
     };
+    security.acme.certs."forgejo.ksio2124.com" = {
+      group = "nginx";
+      dnsProvider = "cloudflare";
+      dnsResolver = "1.1.1.1:53";
+      credentialFiles."CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets."garage/cloudflareDnsToken".path;
+    };
     # Host nginx for ACME HTTP-01 challenge for mail subdomain
     services.nginx = {
       enable = true;
@@ -165,31 +171,35 @@
           '';
         };
       };
+      virtualHosts."forgejo.ksio2124.com" = {
+        forceSSL = true;
+        useACMEHost = "forgejo.ksio2124.com";
+        locations."/" = {
+          proxyPass = "http://[fdcf:4b47:cf30::1a]:3000";
+          recommendedProxySettings = true;
+          extraConfig = ''
+            proxy_bind fdcf:4b47:cf30::1;
+            client_max_body_size 1g;
+          '';
+        };
+      };
       # IPv4 entry points for the remaining IPv6-only application containers.
       virtualHosts."onlyoffice.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::12]";
+          proxyPass = "http://[fdcf:4b47:cf30::12]:80";
           proxyWebsockets = true;
           recommendedProxySettings = true;
-          extraConfig = ''
-            proxy_ssl_server_name on;
-            proxy_ssl_name onlyoffice.ksio2124.com;
-          '';
         };
       };
       virtualHosts."anki-sync-server.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::14]";
+          proxyPass = "http://[fdcf:4b47:cf30::14]:80";
           proxyWebsockets = true;
           recommendedProxySettings = true;
-          extraConfig = ''
-            proxy_ssl_server_name on;
-            proxy_ssl_name anki-sync-server.ksio2124.com;
-          '';
         };
       };
       # IPv4 entry point for mosquitto (its container is IPv6-only, same

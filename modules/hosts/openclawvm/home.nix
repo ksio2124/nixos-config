@@ -117,6 +117,9 @@
             fi
             if [ -f "/home/vm/.config/sops-nix/secrets/gemini/api_key" ]; then
               echo "GEMINI_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/gemini/api_key)" >> "$HOME/.config/openclaw/openrouter.env"
+            fi
+            if [ -f "/home/vm/.config/sops-nix/secrets/groq/api_key" ]; then
+              echo "GROQ_API_KEY=$(cat /home/vm/.config/sops-nix/secrets/groq/api_key)" >> "$HOME/.config/openclaw/openrouter.env"
               run chmod 600 "$HOME/.config/openclaw/openrouter.env"
             fi
           '';
@@ -200,9 +203,8 @@
                 "openrouter/liquid/lfm-3-1.7b:free" = {};
                 "openrouter/particle-ai/particle-1:free" = {};
                 "openrouter/recursive/flint-v1.0:free" = {};
-                "google/gemini-4-argon" = {};
-                "google/gemini-3.8-flash" = {};
-                "google/gemini-3.5-flash-lite" = {};
+                "google/*" = {};
+                "groq/*" = {};
                 "openai/*" = {};
               };
               sandbox.mode = "off";
@@ -307,7 +309,10 @@
             NoNewPrivileges = false;
             ExecStartPre = [setupGatewayTls];
             EnvironmentFile = "-/home/vm/.config/openclaw/openrouter.env";
-            Environment = ["PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"];
+            Environment = [
+              "PATH=/run/wrappers/bin:/etc/profiles/per-user/vm/bin:/run/current-system/sw/bin"
+              "OPENCLAW_CONFIG_REVISION=gemini-provider-2026-12-07"
+            ];
           };
         };
       };
