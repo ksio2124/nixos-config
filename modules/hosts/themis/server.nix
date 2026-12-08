@@ -14,7 +14,6 @@
       enable = true;
       credentialsFile = config.sops.templates."cloudflare-ddns-host.env".path;
       domains = [
-        "wordpress.ksio2124.com"
         "ksio2124.com"
       ];
       ip4Domains = [

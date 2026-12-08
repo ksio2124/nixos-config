@@ -29,12 +29,10 @@
       self.nixosModules.jellyfin
       self.nixosModules.postgresql
       self.nixosModules.anki-sync-server
-      #self.nixosModules.wordpress
       #self.nixosModules.storjlabs_storagenode
       self.nixosModules.mailserver
       self.nixosModules.onlyoffice
       self.nixosModules.openclawvmHost
-      #self.nixosModules.firefox-syncserver
       # something not right might need a full restart of the computer
       self.nixosModules.nix
       self.nixosModules.cuda
