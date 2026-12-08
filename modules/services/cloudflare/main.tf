@@ -33,24 +33,6 @@ resource "cloudflare_record" "apex_a" {
   proxied = false
 }
 
-resource "cloudflare_record" "anki_sync_server_a" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "anki-sync-server"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "headscale_a" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "headscale"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
-  proxied = false
-}
-
 
 resource "cloudflare_record" "mail_a" {
   zone_id = data.cloudflare_zone.ksio2124.id
@@ -79,39 +61,48 @@ resource "cloudflare_record" "nextcloud_cname" {
   proxied = false
 }
 
-resource "cloudflare_record" "onlyoffice_a" {
+resource "cloudflare_record" "headscale_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "onlyoffice"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
+  name    = "headscale"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
   proxied = false
 }
 
-resource "cloudflare_record" "s3_api_a" {
+resource "cloudflare_record" "s3_api_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "s3-api"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
   proxied = false
 }
 
-resource "cloudflare_record" "s3_web_wildcard_a" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "*.s3-web"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "s3_web_a" {
+resource "cloudflare_record" "s3_web_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "s3-web"
-  type    = "A"
-  content = var.vm_ipv4
-  ttl     = 1
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
+  proxied = false
+}
+
+resource "cloudflare_record" "anki_sync_server_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "anki-sync-server"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
+  proxied = false
+}
+
+resource "cloudflare_record" "onlyoffice_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "onlyoffice"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
   proxied = false
 }
 
@@ -127,29 +118,11 @@ resource "cloudflare_record" "wordpress_a" {
 # ---------------------------------------------------------------------------
 # AAAA records (all proxied=false, ttl=1)
 # ---------------------------------------------------------------------------
-resource "cloudflare_record" "anki_sync_server_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "anki-sync-server"
-  type    = "AAAA"
-  content = "2001:5a8:4a4d:5b02:9c3e:5b7d:9cd7:d7ea"
-  ttl     = 1
-  proxied = false
-}
-
 resource "cloudflare_record" "garage_aaaa" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "garage"
   type    = "AAAA"
   content = "2001:5a8:4a73:1402:a004:f024:b222:9555"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "headscale_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "headscale"
-  type    = "AAAA"
-  content = "2001:5a8:657:31::16:cd74"
   ttl     = 1
   proxied = false
 }
@@ -191,47 +164,11 @@ resource "cloudflare_record" "mqtt_aaaa" {
   proxied = false
 }
 
-resource "cloudflare_record" "onlyoffice_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "onlyoffice"
-  type    = "AAAA"
-  content = "2001:5a8:4a4d:5b02:337e:f8d7:552a:3fbb"
-  ttl     = 1
-  proxied = false
-}
-
 resource "cloudflare_record" "rsync_aaaa" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "rsync"
   type    = "AAAA"
   content = "2001:5a8:4a7c:ac02:9b8a:ea7d:9bb4:1642"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "s3_api_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "s3-api"
-  type    = "AAAA"
-  content = "2001:5a8:657:31::16:cd74"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "s3_web_wildcard_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "*.s3-web"
-  type    = "AAAA"
-  content = "2001:5a8:657:31::16:cd74"
-  ttl     = 1
-  proxied = false
-}
-
-resource "cloudflare_record" "s3_web_aaaa" {
-  zone_id = data.cloudflare_zone.ksio2124.id
-  name    = "s3-web"
-  type    = "AAAA"
-  content = "2001:5a8:657:31::16:cd74"
   ttl     = 1
   proxied = false
 }
