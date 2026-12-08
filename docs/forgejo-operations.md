@@ -3,8 +3,27 @@
 Forgejo is at <https://forgejo.ksio2124.com/>. The host nginx terminates TLS;
 Forgejo runs in the persistent `forgejo` NixOS container on `br-isolated`.
 Public DNS is a DNS-only CNAME to the apex, managed with the Cloudflare
-OpenTofu state. Unbound supplies the LAN split-horizon addresses. Git uses
-HTTPS; Forgejo SSH and public registration are disabled.
+OpenTofu state. Unbound supplies the LAN split-horizon addresses. Public Git
+SSH is available on TCP port `22222`, forwarded to the Forgejo container's
+private port `2222`; Themis's own SSH remains on port `22`. The Forgejo SSH
+username is `forgejo` (matching the advertised clone URLs). Public registration
+is disabled.
+
+## Git over SSH
+
+The registered VM key remains in Forgejo's mutable user database, not in the
+Nix configuration. Keep the corresponding private key on the client only. The
+OpenClaw VM clone URL is:
+
+```text
+ssh://forgejo@forgejo.ksio2124.com:22222/ksio2124/nixos-config.git
+```
+
+For an independent WAN check, `ssh-keyscan -p 22222 forgejo.ksio2124.com` should
+return the Forgejo SSH host key. `git ls-remote` with the clone URL verifies
+both SSH public-key authentication and Git access. Themis includes a narrow
+hairpin DNAT rule for the OpenClaw VM so it can test the public hostname from
+its own network; that is not a substitute for the external TCP probe below.
 
 ## Verify
 
