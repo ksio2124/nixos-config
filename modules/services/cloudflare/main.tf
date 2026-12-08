@@ -70,6 +70,15 @@ resource "cloudflare_record" "headscale_cname" {
   proxied = false
 }
 
+resource "cloudflare_record" "forgejo_cname" {
+  zone_id = data.cloudflare_zone.ksio2124.id
+  name    = "forgejo"
+  type    = "CNAME"
+  content = "ksio2124.com"
+  ttl     = 300
+  proxied = false
+}
+
 resource "cloudflare_record" "s3_api_cname" {
   zone_id = data.cloudflare_zone.ksio2124.id
   name    = "s3-api"
