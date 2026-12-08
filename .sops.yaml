@@ -1,6 +1,5 @@
 keys:
   - &host_themis age1ewzzu8ewd35e5d06y0uzu9y2ylltjw39p29n5e2fyv50qer8jvgqxd560p
-  - &host_xieshi age1q0l9vqu6mzp4y98dc0d5vlxrnt4wv4tcalfqq8rw3dfs06uk4dfsqx096y
   - &home_droid_pixy-vm age1lfmf5ta9wzn94utnyn5udd3d7q693jfm75050vxnk0s5j36jm3lsr3ch86
   - &onlyoffice age1sfnjkxgf45hy85kgxc97z9jn7wxxrpny93ex8yndptevwhaledcseuqeke
   - &host_openclawvm age1cdvg7pkd7ekh3fgxf8700f60aad9x9hv8greje3ruj2swvctwuzsqeu5rg
@@ -21,10 +20,6 @@ creation_rules:
     key_groups:
       - age:
           - *host_themis
-  - path_regex: hosts/xieshi/secrets/[^/]+\.(yaml|json|env|ini)$
-    key_groups:
-      - age:
-          - *host_xieshi
   - path_regex: services/onlyoffice.(yaml|json|env|ini)$
     key_groups:
       - age:

@@ -180,8 +180,7 @@
       "d /etc/tailscale 0755 root root -"
     ];
 
-    # The VM uses the same root flake and host-module layout as themis and
-    # xieshi. Seed writable files only once; later guest rebuilds preserve
+    # The VM uses the same root flake and host-module layout as themis. Seed writable files only once; later guest rebuilds preserve
     # local edits, deletions, and its lock file. No host directory is mounted.
     system.activationScripts.openclawvm-configuration = {
       deps = ["users" "groups"];

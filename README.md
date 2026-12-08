@@ -16,10 +16,10 @@ Home Manager also manages a standalone user environment on a non-NixOS machine.
 | `nixosConfigurations.deli13` | `x86_64-linux` | NixOS Plasma desktop for deli13 |
 | `nixosConfigurations.themis` | `x86_64-linux` | NixOS host with routing, storage, and self-hosted services |
 | `nixosConfigurations.openclawvm` | `x86_64-linux` | Independent disk-booted NixOS guest hosted by themis |
-| `nixosConfigurations.xieshi` | `x86_64-linux` | NixOS host with desktop and device configuration |
-| `homeConfigurations."jack@deli13"` | `x86_64-linux` | User applications and development environment for deli13 |
-| `homeConfigurations."jack@themis"` | `x86_64-linux` | User applications and development environment for themis |
-| `homeConfigurations."jack@xieshi"` | `x86_64-linux` | User applications and development environment for xieshi |
+
+
+
+
 | `homeConfigurations."droid@pixy-vm"` | `aarch64-linux` | Standalone Home Manager environment for droid |
 
 ## Repository layout
@@ -65,7 +65,7 @@ sudo systemctl start openclawvm-disk.service
 The service copies the staged image only if `root.qcow2` does not already exist.
 Keep or remove the staged bootstrap image after provisioning as desired.
 
-Like themis and xieshi, openclawvm is defined in
+Like themis, openclawvm is defined in
 `modules/hosts/openclawvm/configuration.nix` and uses the repository's root
 `flake.nix` and `flake.lock`. There is no separate guest flake.
 
@@ -190,7 +190,7 @@ home-manager build --flake '.#droid@pixy-vm'
 home-manager switch --flake '.#droid@pixy-vm'
 ```
 
-Substitute `xieshi`, `jack@themis`, or `jack@xieshi` as appropriate. Build commands
+Substitute `jack@themis` as appropriate. Build commands
 do not activate a generation; switch commands change the running system or user
 environment. When working through an agent, switching requires explicit approval.
 New files referenced by a Git-backed flake must be added to Git before building.

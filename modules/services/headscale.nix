@@ -39,7 +39,7 @@
             # Deny-by-default ACL. Jack's users keep full access to each
             # other and the exit node.
             policy.path = pkgs.writeText "headscale-acl.json" (builtins.toJSON {
-              groups."group:jack" = ["pixy@" "pixy-vm@" "themis@" "xieshi@" "deli13@" "openclawvm@"];
+              groups."group:jack" = ["pixy@" "pixy-vm@" "themis@" "deli13@" "openclawvm@"];
               acls = [
                 {
                   action = "accept";

@@ -99,7 +99,6 @@ _: {
               "Read(**/.env)"
               "Read(**/.env.*)"
               "Read(modules/hosts/themis/secrets/**)"
-              "Read(modules/hosts/xieshi/secrets/**)"
               "Bash(rm -rf *)"
               "Bash(wget:*)"
             ];
@@ -149,7 +148,7 @@ _: {
 
           ## Layout
           - `modules/hosts/<host>/` - per-host NixOS config (`configuration.nix`,
-            `hardware-configuration.nix`, `secrets/`). Hosts: `themis`, `xieshi`.
+            `hardware-configuration.nix`, `secrets/`). Hosts: `themis`.
           - `modules/home/<user>@<host>/` - per-host home-manager entrypoint that
             imports the shared `homeModules.*` from `modules/*.nix`.
           - `modules/*.nix` - shared, composable modules (e.g. `opencode.nix` defines
@@ -253,7 +252,6 @@ _: {
     #           "*.env.*" = "deny";
     #           "*.env.example" = "allow";
     #           "modules/hosts/themis/secrets/**" = "deny";
-    #           "modules/hosts/xieshi/secrets/**" = "deny";
     #         };
     #         edit = "allow";
     #         webfetch = "ask";
