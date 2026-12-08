@@ -1,0 +1,27 @@
+You are reviewing a proposed OpenTofu (Terraform-compatible) configuration for managing Cloudflare DNS for the domain ksio2124.com, deployed via a NixOS flake at /home/vm/nixos-config/main.
+
+Read and review these files:
+- /home/vm/nixos-config/main/OPENTOFU_PLAN.md (the full plan)
+- /home/vm/nixos-config/main/modules/services/cloudflare/main.tf
+- /home/vm/nixos-config/main/modules/services/cloudflare/variables.tf
+- /home/vm/nixos-config/main/modules/services/cloudflare/outputs.tf
+- /home/vm/nixos-config/main/modules/services/cloudflare/.gitignore
+- /home/vm/nixos-config/main/modules/services/cloudflare/README.md
+- /home/vm/nixos-config/main/scripts/tf-opentofu.sh
+- /home/vm/nixos-config/main/modules/hosts/openclawvm/configuration.nix (focus on environment.systemPackages and allowUnfreePredicate)
+- /home/vm/nixos-config/main/modules/hosts/openclawvm/home.nix (focus on sops.secrets declarations)
+
+Architecture: single-ingress model. One apex A record (ksio2124.com -> VM public IPv4) and one wildcard CNAME (*.ksio2124.com -> ksio2124.com). Single nginx on ingress VM terminates TLS and routes by Host/SNI. Cloudflare proxy may terminate TLS at edge via Cloudflare Origin Certificate. Email (MX/TXT/SPF/DKIM/DMARC) kept on existing mail host, NOT managed by this Terraform config. openclawvm is a libvirt guest behind NAT: private 192.168.76.2, Tailscale 100.64.0.6, public egress 157.131.126.2 (shared NAT, not inbound-reachable without port-forwarding).
+
+Review and report:
+1. HCL correctness of main.tf/variables.tf/outputs.tf (syntax, variable references, provider config).
+2. Soundness of single-ingress DNS design; any Cloudflare gotchas (CNAME flattening, proxied wildcard limits).
+3. Correctness of Nix changes (opentofu install, unfree predicate, commented sops secret).
+4. Wrapper script correctness and secret-handling safety.
+5. DDNS conflict: themis runs services.cloudflare-ddns updating A/AAAA records — will it conflict with static OpenTofu records? Recommend resolution.
+6. NAT/port-forwarding feasibility: point apex A at VM, or put ingress nginx on themis (public edge)?
+7. TLS termination options (Cloudflare Origin Cert vs Let's Encrypt DNS-01 wildcard) — recommendation and ACME wildcard caveats.
+8. Import strategy safety (avoid already-exists errors on first apply).
+9. Missing records or steps.
+
+Return a concise but complete review report: blockers/corrections with file+line references, and an overall verdict (approve / approve-with-changes / reject). Read-only — do NOT modify any files.

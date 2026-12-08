@@ -188,26 +188,18 @@
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::12]";
+          proxyPass = "http://[fdcf:4b47:cf30::12]:80";
           proxyWebsockets = true;
           recommendedProxySettings = true;
-          extraConfig = ''
-            proxy_ssl_server_name on;
-            proxy_ssl_name onlyoffice.ksio2124.com;
-          '';
         };
       };
       virtualHosts."anki-sync-server.ksio2124.com" = {
         forceSSL = true;
         useACMEHost = "ipv4-container-proxies";
         locations."/" = {
-          proxyPass = "https://[fdcf:4b47:cf30::14]";
+          proxyPass = "http://[fdcf:4b47:cf30::14]:80";
           proxyWebsockets = true;
           recommendedProxySettings = true;
-          extraConfig = ''
-            proxy_ssl_server_name on;
-            proxy_ssl_name anki-sync-server.ksio2124.com;
-          '';
         };
       };
       # IPv4 entry point for mosquitto (its container is IPv6-only, same
